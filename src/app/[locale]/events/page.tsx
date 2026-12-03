@@ -1,10 +1,11 @@
-// ABOUTME: Editorial celebrations programme; invitation-only entries are filtered before rendering
+// ABOUTME: Editorial programme defaults to all celebrations locally and uses invitation filtering for guest views
 export const dynamic = 'force-dynamic';
 
 import { ArrowUpRight } from 'lucide-react';
 import { setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/routing';
 import { WEDDING_CONFIG } from '@/config/wedding';
+import { CELEBRATION_INTERLUDES } from '@/config/celebrations';
 import { getCelebrationsPageData } from '@/lib/celebration-access';
 import { CelebrationsSchedule } from '@/components/editorial/celebrations-schedule';
 import journal from '@/components/editorial/journal.module.css';
@@ -19,31 +20,28 @@ export default async function EventsPage({ params, searchParams }: EventsPagePro
   const { locale } = await params;
   setRequestLocale(locale);
   const query = await searchParams;
-  const { celebrations, details, isPlanningPreview } = await getCelebrationsPageData(query?.preview === 'planning');
+  const preview = query?.preview;
+  const planningPreviewRequested = preview === 'planning' || (preview === undefined && process.env.NODE_ENV === 'development');
+  const guestPreviewRequested = preview === 'guest';
+  const { celebrations, details, isPlanningPreview } = await getCelebrationsPageData(planningPreviewRequested, guestPreviewRequested);
 
   return (
     <div className={`${journal.journal} ${styles.celebrations}`}>
-      <div className={journal.page}>
+      <div className={`${journal.page} ${styles.page}`}>
         {isPlanningPreview && <aside className={styles.preview} aria-label="Planning preview">
-          <p>Planning preview · All four days</p>
-          <Link href="/events">View guest page</Link>
+          <p>Planning preview · All celebrations</p>
+          <Link href="/events?preview=guest">View guest page</Link>
         </aside>}
         <section className={styles.hero} aria-labelledby="celebrations-heading">
-          <p className={styles.overline}>{WEDDING_CONFIG.coupleNames} / {WEDDING_CONFIG.location}</p>
-          <h1 id="celebrations-heading" className={styles.title}>The <span>celebrations.</span></h1>
+          <h1 id="celebrations-heading" className={styles.title}>The <span>Celebrations</span></h1>
           <div className={styles.heroBottom}>
             <p className={styles.dateRange}>{WEDDING_CONFIG.celebrationDateRange}</p>
-            <p className={styles.introduction}>The plans so far.<br />Timings and finer details to follow.</p>
+            <p className={styles.introduction}>Specific timings to follow.</p>
           </div>
         </section>
-        <nav className={styles.index} aria-label="Celebrations">
-          {celebrations.map(event => <a key={event.key} href={`#${event.key}`}>
-            {event.title}<span>{event.date.slice(-2)} September</span>
-          </a>)}
-        </nav>
-        <CelebrationsSchedule celebrations={celebrations} details={details} />
+        <CelebrationsSchedule celebrations={celebrations} details={details} interludes={CELEBRATION_INTERLUDES} />
         <div className={styles.closing}>
-          <p>We look forward to celebrating with you.</p>
+          <p>We cannot wait to celebrate with you!</p>
           <Link href="/rsvp" className={journal.textLink}>RSVP <ArrowUpRight size={17} strokeWidth={1} aria-hidden="true" /></Link>
         </div>
       </div>

@@ -43,11 +43,11 @@ describe('verified household access', () => {
   });
   it('loads private grants independently, and removes them on the very next request after revocation', async () => {
     granted = ['roce-id'];
-    expect((await getVerifiedHousehold())?.celebrations.map(e => e.key)).toEqual(['roce', 'welcome-party', 'wedding']);
+    expect((await getVerifiedHousehold())?.celebrations.map(e => e.key)).toEqual(['roce', 'wedding']);
     granted = ['pool-party-id'];
-    expect((await getVerifiedHousehold())?.celebrations.map(e => e.key)).toEqual(['welcome-party', 'wedding', 'pool-party']);
+    expect((await getVerifiedHousehold())?.celebrations.map(e => e.key)).toEqual(['wedding', 'pool-party']);
     granted = [];
-    expect((await getVerifiedHousehold())?.celebrations.map(e => e.key)).toEqual(['welcome-party', 'wedding']);
+    expect((await getVerifiedHousehold())?.celebrations.map(e => e.key)).toEqual(['wedding']);
   });
   it.each(['household_event_invitations', 'celebration_event_links', 'guests'])('fails closed if %s is unavailable', async table => {
     brokenTable = table;

@@ -26,7 +26,6 @@ import RsvpPage from '@/app/[locale]/rsvp/page';
 import { OpenRsvpForm } from '@/components/rsvp/open-rsvp-form';
 
 function linkPublicEvents() {
-  CELEBRATIONS.find(event => event.key === 'welcome-party')!.databaseEventId = 'welcome-id';
   CELEBRATIONS.find(event => event.key === 'wedding')!.databaseEventId = 'wedding-id';
   CELEBRATIONS.find(event => event.key === 'roce')!.databaseEventId = 'private-id';
 }
@@ -40,7 +39,7 @@ beforeEach(() => {
   mocks.createServiceClient.mockResolvedValue({ from: mocks.from });
   mocks.from.mockReturnValue({ select: mocks.select });
   mocks.select.mockReturnValue({ in: mocks.in });
-  mocks.in.mockResolvedValue({ data: [{ id: 'welcome-id' }, { id: 'wedding-id' }], error: null });
+  mocks.in.mockResolvedValue({ data: [{ id: 'wedding-id' }], error: null });
 });
 afterEach(() => {
   for (const event of CELEBRATIONS) delete event.databaseEventId;
@@ -51,32 +50,29 @@ describe('public RSVP access', () => {
   it('does not query until all public events have unique explicit links and service configuration', async () => {
     expect((await getOpenRsvpEvents()).available).toBe(false);
     CELEBRATIONS.find(event => event.key === 'wedding')!.databaseEventId = 'wedding-id';
-    expect((await getOpenRsvpEvents()).available).toBe(false);
-    CELEBRATIONS.find(event => event.key === 'welcome-party')!.databaseEventId = 'wedding-id';
-    expect((await getOpenRsvpEvents()).available).toBe(false);
+    expect((await getOpenRsvpEvents()).available).toBe(true);
     linkPublicEvents();
     mocks.configured.mockReturnValue(false);
     expect((await getOpenRsvpEvents()).available).toBe(false);
-    expect(mocks.createServiceClient).not.toHaveBeenCalled();
+    expect(mocks.createServiceClient).toHaveBeenCalledTimes(1);
   });
 
   it('queries only public IDs and uses approved dates, names and venues even if extra rows are returned', async () => {
     linkPublicEvents();
     mocks.in.mockResolvedValue({ data: [
       { id: 'private-id', name_en: 'Private title' },
-      { id: 'wedding-id', name_en: 'Wrong year and name' }, { id: 'welcome-id' },
+      { id: 'wedding-id', name_en: 'Wrong year and name' },
     ], error: null });
     const result = await getOpenRsvpEvents();
     expect(mocks.select).toHaveBeenCalledWith('id');
-    expect(mocks.in).toHaveBeenCalledWith('id', ['welcome-id', 'wedding-id']);
+    expect(mocks.in).toHaveBeenCalledWith('id', ['wedding-id']);
     expect(result).toEqual({ available: true, events: [
-      { id: 'welcome-id', name_en: 'The welcome party', event_date: '2027-09-13', location_name: 'Serre Torrigiani' },
       { id: 'wedding-id', name_en: 'The wedding', event_date: '2027-09-14', location_name: 'Villa Corsini' },
     ] });
   });
 
   it.each([
-    { data: [{ id: 'wedding-id' }], error: null },
+    { data: [], error: null },
     { data: null, error: { message: 'Unavailable' } },
   ])('refuses incomplete or failed event queries', async result => {
     linkPublicEvents();
@@ -115,7 +111,8 @@ describe('public RSVP access', () => {
     const html = renderToStaticMarkup(<NextIntlClientProvider locale="en" messages={messages}>
       <OpenRsvpForm events={events} />
     </NextIntlClientProvider>);
-    expect(html).toContain('The welcome party');
+    expect(html).not.toContain('The welcome party');
+    expect(html).not.toContain('A day to catch your breath');
     expect(html).toContain('Villa Corsini');
     expect(html).toContain('2027');
     expect(html).not.toContain('00:00');

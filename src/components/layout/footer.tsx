@@ -10,7 +10,8 @@ export function Footer() {
   const t = useTranslations('footer');
   const pathname = usePathname();
 
-  if (pathname === '/' || pathname === '/our-story' || pathname === '/events' || pathname === '/hotels' || pathname === '/gift' || pathname === '/rsvp') return <EditorialFooter home={pathname === '/'} />;
+  if (pathname === '/events') return null;
+  if (pathname === '/' || pathname === '/our-story' || pathname === '/hotels' || pathname === '/gift' || pathname === '/rsvp') return <EditorialFooter home={pathname === '/'} />;
 
   return (
     <footer className="border-t py-8 mt-auto">

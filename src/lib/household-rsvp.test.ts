@@ -9,7 +9,7 @@ import { getHouseholdRsvpData } from './household-rsvp';
 import { getHouseholdPreview } from './household-preview';
 const members = [{ id: 'g1', first_name: 'Alex', last_name: 'Example', dietary_restrictions: null },
   { id: 'g2', first_name: 'Sam', last_name: 'Example', dietary_restrictions: 'Vegetarian' }];
-const celebrations = [{ key: 'welcome-party', databaseEventId: 'e1', title: 'Welcome', date: '2027-09-13', venue: 'Approved venue' },
+const celebrations = [{ key: 'roce', databaseEventId: 'e1', title: 'Roce', date: '2027-09-12', venue: 'Approved venue' },
   { key: 'wedding', databaseEventId: 'e2', title: 'Wedding', date: '2027-09-14', venue: 'Approved venue' }];
 const context = { household: { id: 'h1', auth_version: 'v1', primary_contact_name: 'Example household' }, members, celebrations };
 const reply = () => ({ guests: [
@@ -77,7 +77,7 @@ describe('saved attendance and fictional preview', () => {
   it('refuses fictional preview in production and supports independent synthetic grants only in development', () => {
     vi.stubEnv('NODE_ENV', 'production'); expect(getHouseholdPreview('both')).toBeNull();
     vi.stubEnv('NODE_ENV', 'development');
-    expect(getHouseholdPreview('roce')?.events.map(e => e.id)).toEqual(['example-roce','example-welcome-party','example-wedding']);
-    expect(getHouseholdPreview('pool')?.events.map(e => e.id)).toEqual(['example-welcome-party','example-wedding','example-pool-party']);
+    expect(getHouseholdPreview('roce')?.events.map(e => e.id)).toEqual(['example-roce','example-wedding']);
+    expect(getHouseholdPreview('pool')?.events.map(e => e.id)).toEqual(['example-wedding','example-pool-party']);
   });
 });

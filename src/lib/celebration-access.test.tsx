@@ -23,7 +23,7 @@ vi.mock('@/i18n/routing', () => ({
   Link: ({ href, children }: { href: string; children: ReactNode }) => <a href={href}>{children}</a>,
 }));
 
-import { CELEBRATIONS } from '@/config/celebrations';
+import { CELEBRATIONS, CELEBRATION_INTERLUDES } from '@/config/celebrations';
 import { getCelebrationsPageData, selectInvitedCelebrations } from './celebration-access';
 import EventsPage from '@/app/[locale]/events/page';
 import { CelebrationsSchedule } from '@/components/editorial/celebrations-schedule';
@@ -59,74 +59,126 @@ afterEach(() => {
 });
 
 describe('celebration invitation filtering', () => {
-  it('renders only current household grants in the page/index and scopes details, then removes revoked private access', async () => {
+  it('renders only current household grants in the schedule and scopes details, then removes revoked private access', async () => {
     mocks.configured.mockReturnValue(true);
     const celebrations = CELEBRATIONS.filter(e => e.key !== 'pool-party').map(e => ({ ...e, databaseEventId: `${e.key}-id` }));
     mocks.household.mockResolvedValue({ celebrations });
     mocks.in.mockResolvedValue({ data: [detail('roce-id'), detail('pool-party-id')], error: null });
     const html = await page();
-    expect(html).toContain('href="#roce"');
-    expect(html).toContain('The Roce');
+    expect(html).toContain('id="roce"');
+    expect(html).toContain('>Roce</h2>');
     expect(html).not.toContain('pool-party');
     expect(html).not.toContain('Pool party');
-    expect(mocks.in).toHaveBeenCalledWith('id', ['roce-id', 'welcome-party-id', 'wedding-id']);
+    expect(mocks.in).toHaveBeenCalledWith('id', ['roce-id', 'wedding-id']);
     mocks.household.mockResolvedValue(null);
     mocks.in.mockClear();
     const revoked = await page();
-    expect(revoked).not.toContain('href="#roce"');
-    expect(revoked).not.toContain('The Roce');
+    expect(revoked).not.toContain('id="roce"');
+    expect(revoked).not.toContain('>Roce</h2>');
     expect(mocks.in).not.toHaveBeenCalled();
   });
   it('shows only the common celebrations without verified invitations', () => {
     expect(selectInvitedCelebrations([]).map(event => [event.date, event.title, event.venue])).toEqual([
-      ['2027-09-13', 'The welcome party', 'Serre Torrigiani'],
       ['2027-09-14', 'The wedding', 'Villa Corsini'],
     ]);
   });
 
   it.each([
-    { grants: ['roce'], keys: ['roce', 'welcome-party', 'wedding'] },
-    { grants: ['pool-party'], keys: ['welcome-party', 'wedding', 'pool-party'] },
-    { grants: ['roce', 'pool-party'], keys: ['roce', 'welcome-party', 'wedding', 'pool-party'] },
+    { grants: ['roce'], keys: ['roce', 'wedding'] },
+    { grants: ['pool-party'], keys: ['wedding', 'pool-party'] },
+    { grants: ['roce', 'pool-party'], keys: ['roce', 'wedding', 'pool-party'] },
   ])('supports independent invitations for $grants without assigning any guests', ({ grants, keys }) => {
     expect(selectInvitedCelebrations(grants as CelebrationKey[]).map(event => event.key)).toEqual(keys);
   });
 
   it('does not treat the legacy all_events RSVP tier as a grant', () => {
-    expect(selectInvitedCelebrations(['all_events'] as unknown as CelebrationKey[])).toHaveLength(2);
+    expect(selectInvitedCelebrations(['all_events'] as unknown as CelebrationKey[])).toHaveLength(1);
   });
 
-  it('omits private titles, venues, sections, and index links from the guest HTML', async () => {
+  it('renders the revised guest copy and omits private titles, venues, and sections', async () => {
     const html = await page();
-    expect(html).toContain('Serre Torrigiani');
+    expect(html).not.toContain('Serre Torrigiani');
     expect(html).toContain('Villa Corsini');
-    expect(html).toMatch(/Monday,? 13 September 2027/);
-    expect(html).toMatch(/Tuesday,? 14 September 2027/);
-    for (const privateText of ['Villa Mangiacane', 'The Roce', 'The pool party', 'id="roce"', '#pool-party']) {
+    expect(html).toContain('Santa Maria Novella');
+    expect(html).not.toContain('Welcome Party');
+    expect(html).toContain('Wedding Day');
+    expect(html).toContain('>Break</h2>');
+    expect(html).toContain('A day to catch your breath and enjoy Florence');
+    expect(html).toContain('dateTime="2027-09-13"');
+    expect(html).toContain('Specific timings to follow.');
+    expect(html).toContain('We cannot wait to celebrate with you!');
+    expect(html).toContain('The <span>Celebrations</span>');
+    expect(html.match(/viewBox="0 0 1200 14"/g)).toHaveLength(1);
+    expect(html).not.toContain('The plans so far');
+    expect(html).not.toContain('The setting');
+    expect(html).not.toContain('TALIA &amp; CRAIG / FLORENCE, ITALY');
+    expect(html).not.toContain('DAY 02');
+    expect(html).not.toContain('aria-label="Celebrations"');
+    expect(html).not.toContain('TUESDAY, 14 SEPTEMBER 2027');
+    expect(html).toContain('dateTime="2027-09-14"');
+    for (const privateText of ['Villa Mangiacane', 'Roce</h2>', 'Pool Party', 'id="roce"', 'id="pool-party"']) {
       expect(html).not.toContain(privateText);
     }
     expect(html).not.toContain('Planning preview');
+    expect(CELEBRATION_INTERLUDES).toEqual([{ date: '2027-09-13', title: 'Break', description: 'A day to catch your breath and enjoy Florence' }]);
+    expect(CELEBRATIONS.map(event => event.key)).not.toContain('welcome-party');
+    expect(CELEBRATIONS.map(event => event.title)).not.toContain('Break');
     expect(mocks.createServiceClient).not.toHaveBeenCalled();
   });
 
-  it('refuses the planning query in production', async () => {
+  it('keeps the default and planning query invitation-filtered in production', async () => {
     vi.stubEnv('NODE_ENV', 'production');
-    const html = await page('planning');
-    expect(html).not.toContain('Villa Mangiacane');
-    expect(html).not.toContain('Planning preview');
-    expect(html).toContain('Serre Torrigiani');
+    for (const preview of [undefined, 'planning', 'guest']) {
+      const html = await page(preview);
+      expect(html).not.toContain('Villa Mangiacane');
+      expect(html).not.toContain('Planning preview');
+      expect(html).not.toContain('Serre Torrigiani');
+      expect(html).toContain('Wedding Day');
+    }
   });
 
-  it('shows all four supplied days only in the explicit development planning preview', async () => {
+  it('defaults to all celebrations in development and provides an explicit restricted guest view', async () => {
     vi.stubEnv('NODE_ENV', 'development');
-    expect(await page()).not.toContain('Villa Mangiacane');
-    const html = await page('planning');
-    expect(html).toContain('Planning preview');
-    expect(html).toContain('The Roce');
-    expect(html).toMatch(/Sunday,? 12 September 2027/);
-    expect(html).toMatch(/Wednesday,? 15 September 2027/);
-    expect(html).toContain('The pool party');
-    expect(html.match(/aria-labelledby="(?:roce|welcome-party|wedding|pool-party)-title"/g)).toHaveLength(4);
+    const allEventsHtml = await page();
+    expect(allEventsHtml).toContain('Planning preview');
+    expect(allEventsHtml).toContain('href="/events?preview=guest"');
+    expect(allEventsHtml).toContain('>Roce</h2>');
+    expect(allEventsHtml).toContain('dateTime="2027-09-12"');
+    expect(allEventsHtml).toContain('dateTime="2027-09-15"');
+    expect(allEventsHtml).not.toContain('SUNDAY, 12 SEPTEMBER 2027');
+    expect(allEventsHtml).not.toContain('WEDNESDAY, 15 SEPTEMBER 2027');
+    expect(allEventsHtml).toContain('>Pool Party</h2>');
+    expect(allEventsHtml).toContain('>Break</h2>');
+    expect(allEventsHtml).toContain('A day to catch your breath and enjoy Florence');
+    expect(allEventsHtml).not.toContain('Welcome Party');
+    expect(allEventsHtml).not.toContain('Serre Torrigiani');
+    expect(allEventsHtml.match(/aria-labelledby="(?:roce|wedding|pool-party)-title"/g)).toHaveLength(3);
+    expect(allEventsHtml.match(/viewBox="0 0 1200 14"/g)).toHaveLength(3);
+    expect(mocks.household).not.toHaveBeenCalled();
+
+    const guestHtml = await page('guest');
+    expect(guestHtml).not.toContain('Planning preview');
+    expect(guestHtml).not.toContain('Villa Mangiacane');
+    expect(guestHtml).not.toContain('>Roce</h2>');
+    expect(guestHtml).not.toContain('>Pool Party</h2>');
+    expect(guestHtml).toContain('>Wedding Day</h2>');
+    expect(guestHtml).toContain('>Break</h2>');
+    expect(mocks.household).not.toHaveBeenCalled();
+
+    expect(await page('planning')).toContain('>Pool Party</h2>');
+  });
+
+  it('does not let production preview parameters bypass verified household grants', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    const celebrations = CELEBRATIONS.filter(event => event.key !== 'pool-party').map(event => ({ ...event, databaseEventId: `${event.key}-id` }));
+    mocks.household.mockResolvedValue({ celebrations });
+
+    for (const preview of [undefined, 'planning', 'guest']) {
+      const html = await page(preview);
+      expect(html).toContain('>Roce</h2>');
+      expect(html).not.toContain('>Pool Party</h2>');
+      expect(html).not.toContain('Planning preview');
+    }
   });
 
   it('does not accept duplicate or different preview parameters as an access grant', async () => {
@@ -138,7 +190,7 @@ describe('celebration invitation filtering', () => {
   it('works without database access until existing event records are deliberately linked', async () => {
     mocks.configured.mockReturnValue(true);
     const result = await getCelebrationsPageData(false);
-    expect(result.celebrations).toHaveLength(2);
+    expect(result.celebrations).toHaveLength(1);
     expect(result.details).toEqual([]);
     expect(mocks.createServiceClient).not.toHaveBeenCalled();
   });
@@ -174,5 +226,32 @@ describe('celebration invitation filtering', () => {
     record.maps_url = 'https://example.com/map';
     const safeHtml = renderToStaticMarkup(<CelebrationsSchedule celebrations={[wedding]} details={[record]} />);
     expect(safeHtml).toContain('href="https://example.com/map"');
+  });
+
+  it('shows the wedding church before the villa with accessible place-name map links', () => {
+    const wedding = CELEBRATIONS.find(event => event.key === 'wedding')!;
+    const html = renderToStaticMarkup(<CelebrationsSchedule celebrations={[wedding]} details={[]} />);
+
+    expect(html.indexOf('Santa Maria Novella')).toBeLessThan(html.indexOf('Villa Corsini'));
+    expect(html.indexOf('>Wedding Day</h2>')).toBeLessThan(html.indexOf('Ceremony'));
+    expect(html.indexOf('Ceremony')).toBeLessThan(html.indexOf('Santa Maria Novella'));
+    expect(html.indexOf('Reception')).toBeLessThan(html.indexOf('Villa Corsini'));
+    expect(html).toContain('role="img" aria-label="Ceremony and reception photographs to follow"');
+    expect(html).toContain('aria-label="Open Santa Maria Novella in Google Maps"');
+    expect(html).toContain('aria-label="Open Villa Corsini in Google Maps"');
+    expect(html).toContain('href="https://www.google.com/maps/search/?api=1&amp;query=Santa+Maria+Novella"');
+    expect(html).toContain('href="https://www.google.com/maps/search/?api=1&amp;query=Villa+Corsini"');
+    expect(html).toContain('target="_blank" rel="noopener noreferrer"');
+  });
+
+  it('gives the Break interlude the shared event title style and a Florence photo placeholder', () => {
+    const wedding = CELEBRATIONS.find(event => event.key === 'wedding')!;
+    const html = renderToStaticMarkup(<CelebrationsSchedule celebrations={[wedding]} details={[]} interludes={CELEBRATION_INTERLUDES} />);
+    const breakHeading = html.match(/<h2 id="interlude-2027-09-13-title" class="([^"]+)"/);
+    const weddingHeading = html.match(/<h2 id="wedding-title" class="([^"]+)"/);
+
+    expect(breakHeading?.[1]).toBe(weddingHeading?.[1]);
+    expect(html).toContain('role="img" aria-label="Florence city photograph to follow"');
+    expect(html.indexOf('>Break</h2>')).toBeLessThan(html.indexOf('Florence city photograph to follow'));
   });
 });
