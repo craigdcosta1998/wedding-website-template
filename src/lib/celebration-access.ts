@@ -24,7 +24,7 @@ export async function getCelebrationsPageData(previewRequested: boolean, guestPr
     try {
       const supabase = await createServiceClient();
       const result = await supabase.from('events')
-        .select('id,event_date,event_end_date,description_en,location_address,maps_url,dresscode_en,directions_en,parking_en')
+        .select('id,event_date,event_end_date,description_en,location_name,location_address,maps_url,dresscode_en,directions_en,parking_en')
         .in('id', eventIds);
       if (!result.error) details = (result.data ?? []).filter((detail: CelebrationDetails) => eventIds.includes(detail.id));
     } catch { /* The supplied dates and venues remain available while detail is pending. */ }

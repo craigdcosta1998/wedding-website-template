@@ -3,7 +3,6 @@
 .preview a { text-decoration: underline; text-underline-offset: 4px; }
 .celebrations .page { width: min(1480px, 94%); }
 .hero { padding-block: 78px 58px; }
-.eventDetails summary, .mapLink { font-size: 10px; font-weight: 400; letter-spacing: .13em; line-height: 1.6; text-transform: uppercase; }
 .title { margin-top: 0; color: var(--oxblood); font-family: var(--font-handwritten), Georgia, serif; font-size: clamp(64px, 9.4vw, 144px); font-weight: 400; line-height: .97; letter-spacing: -.045em; }
 .title span { font-style: italic; }
 .heroBottom { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: end; margin-top: 40px; }
@@ -11,47 +10,66 @@
 .introduction { max-width: 320px; color: var(--ink); font-family: var(--font-handwritten), Georgia, serif; font-size: 23px; line-height: 1.3; }
 .celebrations .preview a:hover { color: var(--oxblood); }
 .schedule { padding-top: 0; }
-.event { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 44px; padding-block: 64px 42px; scroll-margin-top: 30px; }
+.event { padding-block: 54px 42px; scroll-margin-top: 30px; }
+.eventGrid { display: grid; grid-template-columns: minmax(90px, 10%) minmax(0, 1fr) minmax(260px, 32%); gap: clamp(40px, 5vw, 68px); align-items: center; }
 .divider { width: 100%; height: 14px; color: var(--rule); }
 .divider svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.dateRail { padding-top: 4px; }
-.dateNumber { display: block; margin-top: 20px; color: var(--oxblood); font-family: var(--font-handwritten), Georgia, serif; font-size: 76px; line-height: .9; letter-spacing: -.055em; }
-.month { display: block; margin-top: 7px; color: var(--ink); font-family: var(--font-handwritten), Georgia, serif; font-size: 20px; font-style: italic; }
+.dateRail { padding-top: 2px; }
+.dateNumber { display: block; color: var(--oxblood); font-family: var(--font-handwritten), Georgia, serif; font-size: clamp(58px, 6vw, 82px); line-height: .9; letter-spacing: -.055em; }
+.month { display: block; margin-top: 8px; color: var(--ink); font-family: var(--font-handwritten), Georgia, serif; font-size: 19px; }
 .eventBody { min-width: 0; }
-.eventHeading { display: grid; grid-template-columns: minmax(0, 1fr) minmax(200px, 260px); gap: clamp(28px, 4vw, 60px); align-items: center; }
-.eventInformation { min-width: 0; }
-.eventTitle { margin-top: 20px; color: var(--oxblood); font-family: Georgia, 'Times New Roman', serif; font-size: clamp(42px, 4.3vw, 62px); font-weight: 400; line-height: 1.08; letter-spacing: -.025em; text-wrap: balance; }
-.interludeDescription { max-width: 42rem; margin-top: 20px; color: var(--ink); font-family: Georgia, 'Times New Roman', serif; font-size: clamp(18px, 1.8vw, 22px); line-height: 1.5; }
-.venues { display: grid; gap: 14px; margin-top: 20px; }
-.venue { display: grid; width: min(100%, 38rem); min-width: 0; grid-template-columns: minmax(0, 1fr) 44px; align-items: center; column-gap: 8px; }
-.venueLabel { grid-column: 1 / -1; margin: 0 0 3px; color: var(--terracotta); font-size: 10px; font-weight: 500; letter-spacing: .14em; line-height: 1.4; text-transform: uppercase; }
-.venueName { min-width: 0; margin: 0; color: var(--ink); font-family: Georgia, 'Times New Roman', serif; font-size: clamp(19px, 2vw, 25px); line-height: 1.25; overflow-wrap: break-word; }
-.venueMapLink { display: inline-flex; flex: 0 0 44px; width: 44px; min-height: 44px; align-items: center; justify-content: center; color: var(--terracotta); border-bottom: 1px solid var(--rule); }
+.eventTitle { margin: 0; color: var(--oxblood); font-family: Georgia, 'Times New Roman', serif; font-size: clamp(38px, 4vw, 60px); font-weight: 400; line-height: 1.08; letter-spacing: -.025em; text-wrap: balance; }
+.interludeDescription { max-width: 42rem; margin-top: 16px; color: var(--ink); font-family: Georgia, 'Times New Roman', serif; font-size: clamp(18px, 1.6vw, 22px); line-height: 1.5; }
+.venues { display: grid; justify-items: start; gap: 12px; margin-top: 18px; }
+.venue { min-width: 0; max-width: 100%; }
+.venueLabel { margin: 0 0 2px 2px; color: var(--terracotta); font-size: 10px; font-weight: 500; letter-spacing: .14em; line-height: 1.4; text-transform: uppercase; }
+.venueName { min-width: 0; color: var(--ink); font-family: Georgia, 'Times New Roman', serif; font-size: clamp(19px, 1.8vw, 24px); line-height: 1.25; overflow-wrap: anywhere; }
+.venueMapLink { display: inline-flex; max-width: 100%; min-height: 44px; align-items: center; gap: 8px; color: var(--terracotta); }
 .venueMapLink:hover { color: var(--oxblood); }
 .venueMapLink:focus-visible { outline: 2px solid var(--oxblood); outline-offset: 3px; }
-.eventPhoto { width: 100%; }
+.eventPhoto { width: 100%; align-self: center; }
 .eventPhoto figcaption { font-size: 10px; }
-.eventDetails { margin-top: 34px; color: var(--ink); }
-.eventDetails summary { display: flex; align-items: center; gap: 18px; width: fit-content; min-height: 44px; border-bottom: 1px solid var(--rule); color: var(--oxblood); cursor: pointer; list-style: none; }
-.celebrations .eventDetails summary:hover, .celebrations .mapLink:hover, .celebrations .closing a:hover { color: var(--oxblood); }
+.eventDetails { margin-top: 18px; color: var(--ink); }
+.eventDetails summary { display: inline-flex; min-height: 44px; align-items: center; gap: 12px; color: var(--oxblood); border-bottom: 1px solid var(--rule); cursor: pointer; font-size: 10px; font-weight: 500; letter-spacing: .12em; line-height: 1.5; text-transform: uppercase; list-style: none; }
 .eventDetails summary::-webkit-details-marker { display: none; }
-.eventDetails summary:focus-visible { outline: 2px solid var(--oxblood); outline-offset: 5px; }
-.eventDetails[open] summary svg { transform: rotate(90deg); }
-.detailBody { max-width: 670px; padding-top: 22px; font-size: 14px; line-height: 1.7; }
-.detailBody dl { margin-top: 18px; }
-.detailBody dl > div { display: grid; grid-template-columns: 110px 1fr; gap: 18px; margin-block: 13px; }
-.detailBody dt { color: var(--oxblood); font-size: 11px; }
-.detailBody dd { white-space: pre-line; }
-.mapLink { display: inline-flex; align-items: center; gap: 16px; min-height: 44px; margin-top: 12px; color: var(--oxblood); border-bottom: 1px solid var(--oxblood); }
+.eventDetails summary:focus-visible { outline: 2px solid var(--oxblood); outline-offset: 4px; }
+.hideDetails { display: none; }
+.eventDetails[open] .showDetails { display: none; }
+.eventDetails[open] .hideDetails { display: inline; }
+.eventDetails summary svg { transition: transform 180ms ease; }
+.eventDetails[open] summary svg { transform: rotate(180deg); }
+.detailBody { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: clamp(22px, 4vw, 54px); padding-top: 22px; }
+.detailSection { min-width: 0; padding-top: 12px; border-top: 1px solid var(--rule); }
+.detailTitle { margin: 0; color: var(--oxblood); font-family: Georgia, 'Times New Roman', serif; font-size: clamp(21px, 2.2vw, 28px); font-weight: 400; line-height: 1.2; }
+.detailVenueLink { display: inline-flex; max-width: 100%; min-height: 44px; align-items: center; gap: 8px; margin-top: 5px; color: var(--terracotta); font-family: Georgia, 'Times New Roman', serif; font-size: 17px; line-height: 1.35; overflow-wrap: anywhere; }
+.detailVenueName { margin-top: 8px; color: var(--ink); font-family: Georgia, 'Times New Roman', serif; font-size: 17px; line-height: 1.35; }
+.detailDescription { max-width: 52rem; margin-top: 12px; font-size: 14px; line-height: 1.7; }
+.detailList { margin-top: 10px; font-size: 13px; line-height: 1.6; }
+.detailList > div { display: grid; grid-template-columns: minmax(95px, 125px) minmax(0, 1fr); gap: 14px; margin-block: 10px; }
+.detailList dt { color: var(--oxblood); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+.detailList dd { min-width: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.lookbookLink { display: inline-flex; min-height: 44px; align-items: center; gap: 12px; margin-top: 10px; color: var(--oxblood); border-bottom: 1px solid var(--rule); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
+.eventDetails[open] .detailBody { animation: detail-reveal 180ms ease-out both; }
+@keyframes detail-reveal {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.celebrations .closing a:hover { color: var(--oxblood); }
 .closing { display: flex; justify-content: space-between; align-items: center; gap: 30px; padding-block: 35px 72px; }
 .closing p { max-width: 370px; color: var(--ink); font-family: var(--font-handwritten), Georgia, serif; font-size: 22px; line-height: 1.3; }
 
-@media (max-width: 1000px) {
+@media (min-width: 901px) {
+  .eventGrid .dateRail { align-self: center; padding-top: 0; }
+}
+@media (max-width: 900px) {
   .celebrations .page { width: min(1480px, 92%); }
-  .event { grid-template-columns: 76px minmax(0, 1fr); gap: 24px; }
-  .eventHeading { grid-template-columns: minmax(0, 1fr); gap: 22px; align-items: start; }
-  .eventPhoto { width: min(100%, 260px); justify-self: end; }
-  .venueName { font-size: 21px; }
+  .event { padding-block: 44px 34px; }
+  .eventGrid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .dateRail { padding-top: 0; }
+  .dateNumber { font-size: 64px; }
+  .month { font-size: 18px; }
+  .eventTitle { font-size: clamp(40px, 6vw, 56px); }
+  .eventPhoto { width: min(100%, 520px); }
 }
 @media (max-width: 700px) {
   .celebrations .page { width: 90%; }
@@ -61,20 +79,25 @@
   .heroBottom { grid-template-columns: 1fr; gap: 22px; margin-top: 28px; }
   .dateRange { font-size: 23px; }
   .introduction { max-width: 275px; font-size: 21px; }
-  .event { grid-template-columns: 60px minmax(0, 1fr); gap: 16px; padding-block: 38px 27px; }
+  .event { padding-block: 34px 27px; }
+  .eventGrid { gap: 12px; }
   .divider { height: 10px; }
-  .dateNumber { font-size: 53px; margin-top: 18px; }
-  .month { font-size: 15px; }
-  .eventTitle { font-size: 42px; margin-top: 22px; }
-  .interlude { padding-block: 38px 27px; }
-  .interludeDescription { margin-top: 16px; font-size: 18px; }
-  .eventHeading { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .eventTitle { font-size: 39px; }
-  .venueName { font-size: 22px; }
-  .eventPhoto { justify-self: start; }
-  .eventDetails { margin-top: 25px; }
-  .detailBody dl > div { grid-template-columns: 1fr; gap: 2px; }
+  .dateNumber { font-size: 58px; }
+  .month { font-size: 16px; }
+  .eventTitle { font-size: clamp(38px, 10vw, 48px); }
+  .interludeDescription { margin-top: 12px; font-size: 18px; }
+  .venues { gap: 8px; margin-top: 12px; }
+  .venueName { font-size: 20px; }
+  .eventPhoto { width: 100%; }
+  .detailBody { grid-template-columns: minmax(0, 1fr); gap: 20px; padding-top: 16px; }
+  .detailList > div { grid-template-columns: minmax(88px, 105px) minmax(0, 1fr); gap: 10px; }
+  .detailDescription { font-size: 14px; }
+  .eventDetails { margin-top: 14px; }
   .closing { align-items: flex-start; flex-direction: column; gap: 20px; padding-block: 28px 45px; }
   .closing p { font-size: 21px; }
   .preview { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eventDetails summary svg { transition: none; }
+  .eventDetails[open] .detailBody { animation: none; }
 }

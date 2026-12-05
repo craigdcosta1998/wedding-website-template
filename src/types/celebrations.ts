@@ -6,6 +6,22 @@ export interface CelebrationVenue {
   name: string;
   kind: CelebrationVenueKind;
   label?: string;
+  details?: CelebrationVenueDetails;
+}
+
+export interface CelebrationVenueDetails {
+  description?: string;
+  arrivalTime?: string;
+  startTime?: string;
+  endTime?: string;
+  departureTime?: string;
+  address?: string;
+  mapsUrl?: string;
+  dressCode?: string;
+  directions?: string;
+  parking?: string;
+  transport?: string;
+  lookbookUrl?: string;
 }
 
 export interface Celebration {
@@ -32,7 +48,8 @@ export interface CelebrationDetails {
   event_date: string;
   event_end_date: string | null;
   description_en: string | null;
-  location_address: string;
+  location_name: string;
+  location_address: string | null;
   maps_url: string | null;
   dresscode_en: string | null;
   directions_en: string | null;
