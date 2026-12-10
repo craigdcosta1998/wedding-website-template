@@ -40,7 +40,7 @@ export default async function EventsPage({ params, searchParams }: EventsPagePro
           </div>
         </section>
         <CelebrationsSchedule celebrations={celebrations} details={details} interludes={CELEBRATION_INTERLUDES}
-          showExampleDetails={isPlanningPreview} />
+          showExampleDetails={isPlanningPreview} showLocalPhotos={isPlanningPreview} />
         <div className={styles.closing}>
           <p>We cannot wait to celebrate with you!</p>
           <Link href="/rsvp" className={journal.textLink}>RSVP <ArrowUpRight size={17} strokeWidth={1} aria-hidden="true" /></Link>

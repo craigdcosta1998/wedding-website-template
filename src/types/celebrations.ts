@@ -6,6 +6,7 @@ export interface CelebrationVenue {
   name: string;
   kind: CelebrationVenueKind;
   label?: string;
+  detailsTitle?: string;
   details?: CelebrationVenueDetails;
 }
 
@@ -33,6 +34,7 @@ export interface Celebration {
   venue: string;
   venueKind?: CelebrationVenueKind;
   displayVenues?: readonly CelebrationVenue[];
+  localPhotoPreviewId?: string;
   audience: 'all-guests' | 'invitation-only';
   databaseEventId?: string;
 }

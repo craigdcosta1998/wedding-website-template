@@ -1,6 +1,6 @@
 // ABOUTME: Keep local photo preview identifiers closed and traversal-safe
 import { describe, expect, it } from 'vitest';
-import { getLocalPhotoFilename, isLoopbackHost, LOCAL_HERO_PHOTO, LOCAL_PHOTO_PREVIEW } from './local-photo-preview';
+import { getLocalPhotoContentType, getLocalPhotoFilename, isLoopbackHost, LOCAL_CELEBRATION_PHOTOS, LOCAL_HERO_PHOTO, LOCAL_PHOTO_PREVIEW } from './local-photo-preview';
 
 describe('local photo preview allowlist', () => {
   it('contains exactly five fixed JPEGs with no filesystem paths', () => {
@@ -14,6 +14,18 @@ describe('local photo preview allowlist', () => {
   it('keeps the hero photograph separate from the five-photo carousel', () => {
     expect(getLocalPhotoFilename(LOCAL_HERO_PHOTO.id)).toBe('beach_proposal_standing.JPG');
     expect(LOCAL_HERO_PHOTO.file).not.toMatch(/[\\/]/);
+  });
+
+  it('allows only the two named Celebrations AVIFs and reports their media type', () => {
+    expect(LOCAL_CELEBRATION_PHOTOS).toEqual([
+      { id: 'celebration-villa-mangiacane', file: 'celebrations_page_photos/Villa Mangiacane.avif' },
+      { id: 'celebration-pool-party', file: 'celebrations_page_photos/Pool party.avif' },
+    ]);
+    for (const photo of LOCAL_CELEBRATION_PHOTOS) {
+      expect(getLocalPhotoFilename(photo.id)).toBe(photo.file);
+      expect(photo.file.split(/[\\/]/)).not.toContain('..');
+      expect(getLocalPhotoContentType(photo.id)).toBe('image/avif');
+    }
   });
 
   it.each(['..', '../.env.local', 'portrait-01/../../.env.local', 'unknown'])('rejects unknown identifier %s', (id) => {

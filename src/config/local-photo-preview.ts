@@ -10,13 +10,25 @@ export const LOCAL_PHOTO_PREVIEW = [
 
 export const LOCAL_HERO_PHOTO = { id: 'hero-beach-standing', file: 'beach_proposal_standing.JPG' } as const;
 
+export const LOCAL_CELEBRATION_PHOTOS = [
+  { id: 'celebration-villa-mangiacane', file: 'celebrations_page_photos/Villa Mangiacane.avif' },
+  { id: 'celebration-pool-party', file: 'celebrations_page_photos/Pool party.avif' },
+] as const;
+
 const photoById = new Map<string, string>([
   ...LOCAL_PHOTO_PREVIEW.map((photo) => [photo.id, photo.file] as const),
   [LOCAL_HERO_PHOTO.id, LOCAL_HERO_PHOTO.file],
+  ...LOCAL_CELEBRATION_PHOTOS.map((photo) => [photo.id, photo.file] as const),
 ]);
 
 export function getLocalPhotoFilename(id: string) {
   return photoById.get(id) ?? null;
+}
+
+export function getLocalPhotoContentType(id: string) {
+  const filename = getLocalPhotoFilename(id);
+  if (!filename) return null;
+  return filename.toLowerCase().endsWith('.avif') ? 'image/avif' : 'image/jpeg';
 }
 
 export function isLoopbackHost(host: string | null) {

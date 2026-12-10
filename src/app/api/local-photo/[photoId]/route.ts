@@ -2,7 +2,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { NextResponse } from 'next/server';
-import { getLocalPhotoFilename, isLoopbackHost } from '@/config/local-photo-preview';
+import { getLocalPhotoContentType, getLocalPhotoFilename, isLoopbackHost } from '@/config/local-photo-preview';
 import { hasSiteAccess } from '@/lib/household-access';
 
 export const runtime = 'nodejs';
@@ -25,13 +25,14 @@ export async function GET(
 
   const { photoId } = await params;
   const filename = getLocalPhotoFilename(photoId);
-  if (!filename) return notFound();
+  const contentType = getLocalPhotoContentType(photoId);
+  if (!filename || !contentType) return notFound();
 
   try {
     const file = await readFile(path.join(process.cwd(), 'pictures_to_use', filename));
     return new NextResponse(file, {
       headers: {
-        'Content-Type': 'image/jpeg',
+        'Content-Type': contentType,
         'Content-Length': String(file.byteLength),
         'Cache-Control': 'private, no-store, max-age=0',
         'X-Content-Type-Options': 'nosniff',

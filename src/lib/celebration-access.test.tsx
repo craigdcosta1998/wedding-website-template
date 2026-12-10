@@ -138,6 +138,7 @@ describe('celebration invitation filtering', () => {
       expect(html).not.toContain('Villa Mangiacane');
       expect(html).not.toContain('Planning preview');
       expect(html).not.toContain('Serre Torrigiani');
+      expect(html).not.toContain('/api/local-photo/');
       expect(html).toContain('Wedding Day');
     }
   });
@@ -148,11 +149,19 @@ describe('celebration invitation filtering', () => {
     expect(allEventsHtml).toContain('Planning preview');
     expect(allEventsHtml).toContain('href="/events?preview=guest"');
     expect(allEventsHtml).toContain('>Roce</h2>');
+    expect(allEventsHtml).toContain('src="/api/local-photo/celebration-villa-mangiacane"');
+    const pageDocument = new DOMParser().parseFromString(allEventsHtml, 'text/html');
+    const roceSection = pageDocument.querySelector('#roce');
+    const roceFeature = Array.from(roceSection?.querySelectorAll('div') ?? []).find(element => element.className.includes('eventFeature'));
+    const roceDetails = roceSection?.querySelector('details');
+    expect(roceFeature?.querySelector('img')?.getAttribute('alt')).toBe('');
+    expect(roceDetails?.previousElementSibling).toBe(roceFeature);
     expect(allEventsHtml).toContain('dateTime="2027-09-12"');
     expect(allEventsHtml).toContain('dateTime="2027-09-15"');
     expect(allEventsHtml).not.toContain('SUNDAY, 12 SEPTEMBER 2027');
     expect(allEventsHtml).not.toContain('WEDNESDAY, 15 SEPTEMBER 2027');
     expect(allEventsHtml).toContain('>Pool Party</h2>');
+    expect(allEventsHtml).toContain('src="/api/local-photo/celebration-pool-party"');
     expect(allEventsHtml).toContain('>Break</h2>');
     expect(allEventsHtml).toContain('A day to catch your breath and enjoy Florence');
     expect(allEventsHtml).not.toContain('Welcome Party');
@@ -162,6 +171,7 @@ describe('celebration invitation filtering', () => {
     expect(mocks.household).not.toHaveBeenCalled();
 
     const guestHtml = await page('guest');
+    expect(guestHtml).not.toContain('/api/local-photo/');
     expect(guestHtml).not.toContain('Planning preview');
     expect(guestHtml).not.toContain('Villa Mangiacane');
     expect(guestHtml).not.toContain('>Roce</h2>');
@@ -192,27 +202,37 @@ describe('celebration invitation filtering', () => {
     expect(await page('all_events')).not.toContain('Villa Mangiacane');
   });
 
-  it('shows clearly labeled examples only in the development planning preview', async () => {
+  it('renders the supplied event details in the planning preview without placeholder copy', async () => {
     vi.stubEnv('NODE_ENV', 'development');
     const planningHtml = await page();
     expect(planningHtml.match(/View Details/g)).toHaveLength(3);
-    expect(planningHtml.match(/Example only — placeholder copy for layout review\. Not final event information\./g)).toHaveLength(4);
-    expect(planningHtml).toContain('Catholic wedding ceremony');
-    expect(planningHtml).toContain('Wedding reception');
+    expect(planningHtml).not.toContain('Example only');
+    expect(planningHtml).toContain('Catholic tradition, Indian roots, Dubai upbringing, but set in Florence!');
+    expect(planningHtml).toContain('Wedding Mass');
+    expect(planningHtml).toContain('Wedding Reception');
+    expect(planningHtml).toContain('3:00 PM – 4:30 PM');
+    expect(planningHtml).toContain('1:00 PM – 5:00 PM');
+    expect(planningHtml).toContain('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
+    expect(planningHtml.match(/<span class="_[^"]*venueName_[^"]*">Villa Mangiacane<\/span>/g)).toHaveLength(2);
     expect(planningHtml).not.toContain('Break details');
 
     const guestHtml = await page('guest');
-    expect(guestHtml).not.toContain('View Details');
+    expect(guestHtml).toContain('Wedding Mass');
+    expect(guestHtml).not.toContain('Roce');
+    expect(guestHtml).not.toContain('Pool Party');
     expect(guestHtml).not.toContain('Example only');
 
     vi.stubEnv('NODE_ENV', 'production');
     const productionHtml = await page('planning');
-    expect(productionHtml).not.toContain('View Details');
+    expect(productionHtml).toContain('Wedding Mass');
     expect(productionHtml).not.toContain('Example only');
   });
 
   it('shows example copy when a linked record has no meaningful venue details', () => {
-    const roce = { ...CELEBRATIONS.find(event => event.key === 'roce')!, databaseEventId: 'roce-record' };
+    const roce = {
+      ...CELEBRATIONS.find(event => event.key === 'roce')!, databaseEventId: 'roce-record',
+      displayVenues: [{ name: 'Villa Mangiacane', kind: 'villa' as const }],
+    };
     const html = renderToStaticMarkup(<CelebrationsSchedule celebrations={[roce]} details={[
       detail('roce-record', {
         description_en: null, event_date: '2027-09-12T00:00:00Z', location_address: '',
@@ -224,7 +244,11 @@ describe('celebration invitation filtering', () => {
   });
 
   it('does not mix examples into a wedding with one confirmed venue description', () => {
-    const wedding = { ...CELEBRATIONS.find(event => event.key === 'wedding')!, databaseEventId: 'wedding-record' };
+    const baseWedding = CELEBRATIONS.find(event => event.key === 'wedding')!;
+    const wedding = {
+      ...baseWedding, databaseEventId: 'wedding-record',
+      displayVenues: baseWedding.displayVenues?.map(venue => ({ name: venue.name, kind: venue.kind, label: venue.label })),
+    };
     const ceremony = wedding.displayVenues?.[0];
     if (!ceremony) throw new Error('Expected ceremony venue');
     const withCeremonyDetails = {
@@ -266,7 +290,11 @@ describe('celebration invitation filtering', () => {
   });
 
   it('omits the disclosure when no meaningful confirmed detail exists', () => {
-    const wedding = { ...CELEBRATIONS.find(event => event.key === 'wedding')!, databaseEventId: 'wedding-record' };
+    const baseWedding = CELEBRATIONS.find(event => event.key === 'wedding')!;
+    const wedding = {
+      ...baseWedding, databaseEventId: 'wedding-record',
+      displayVenues: baseWedding.displayVenues?.map(venue => ({ name: venue.name, kind: venue.kind, label: venue.label })),
+    };
     const html = renderToStaticMarkup(<CelebrationsSchedule celebrations={[wedding]} details={[
       detail('wedding-record', {
         event_date: '2027-09-14T00:00:00Z', description_en: 'To be confirmed',
@@ -288,7 +316,7 @@ describe('celebration invitation filtering', () => {
     expect(html).not.toContain('00:00');
   });
 
-  it('renders meaningful linked details and rejects executable map URLs', () => {
+  it('renders meaningful linked details without repeating the venue map', () => {
     const wedding = { ...CELEBRATIONS.find(event => event.key === 'wedding')!, databaseEventId: 'wedding-record' };
     const record = detail('wedding-record', { maps_url: 'javascript:alert(1)' });
     const unsafeHtml = renderToStaticMarkup(<CelebrationsSchedule celebrations={[wedding]} details={[record]} />);
@@ -297,13 +325,13 @@ describe('celebration invitation filtering', () => {
     expect(unsafeHtml).toContain('Confirmed details for wedding-record');
     expect(unsafeHtml).toContain('Confirmed address');
     expect(unsafeHtml).toContain('16:00');
-    expect(unsafeHtml).toContain('Wedding reception');
+    expect(unsafeHtml).toContain('Wedding Reception');
     expect(unsafeHtml).not.toContain('Catholic wedding ceremony');
     expect(unsafeHtml).not.toContain('javascript:');
 
     record.maps_url = 'https://example.com/map';
     const safeHtml = renderToStaticMarkup(<CelebrationsSchedule celebrations={[wedding]} details={[record]} />);
-    expect(safeHtml).toContain('href="https://example.com/map"');
+    expect(safeHtml).not.toContain('href="https://example.com/map"');
   });
 
   it('renders only secure explicitly configured lookbook URLs', () => {
@@ -335,22 +363,22 @@ describe('celebration invitation filtering', () => {
       ...CELEBRATIONS.find(event => event.key === 'wedding')!,
       databaseEventId: 'wedding-record',
       displayVenues: [
-        { name: 'Santa Maria Novella', kind: 'church' as const, label: 'Ceremony', details: { description: 'Confirmed ceremony information' } },
-        { name: 'Villa Corsini', kind: 'villa' as const, label: 'Reception' },
+        { name: 'Santa Maria Novella', kind: 'church' as const, label: 'Ceremony', detailsTitle: 'Wedding Mass', details: { description: 'Confirmed ceremony information' } },
+        { name: 'Villa Corsini', kind: 'villa' as const, label: 'Reception', detailsTitle: 'Wedding Reception' },
       ],
     };
     const html = renderToStaticMarkup(<CelebrationsSchedule celebrations={[wedding]} details={[detail('wedding-record')]} />);
-    expect(html).toContain('Catholic wedding ceremony');
-    expect(html).toContain('Wedding reception');
+    expect(html).toContain('Wedding Mass');
+    expect(html).toContain('Wedding Reception');
     expect(html).toContain('Confirmed ceremony information');
     expect(html).toContain('Confirmed details for wedding-record');
-    expect(html.indexOf('Catholic wedding ceremony')).toBeLessThan(html.indexOf('Confirmed ceremony information'));
-    expect(html.indexOf('Wedding reception')).toBeLessThan(html.indexOf('Confirmed details for wedding-record'));
+    expect(html.indexOf('Wedding Mass')).toBeLessThan(html.indexOf('Confirmed ceremony information'));
+    expect(html.indexOf('Wedding Reception')).toBeLessThan(html.indexOf('Confirmed details for wedding-record'));
 
     const unmatched = renderToStaticMarkup(<CelebrationsSchedule celebrations={[wedding]} details={[
       detail('wedding-record', { location_name: 'Unmatched venue' }),
     ]} />);
-    expect(unmatched).toContain('Catholic wedding ceremony');
+    expect(unmatched).toContain('Wedding Mass');
     expect(unmatched).not.toContain('Wedding reception');
     expect(unmatched).not.toContain('Confirmed details for wedding-record');
   });

@@ -1,8 +1,10 @@
 // ABOUTME: Only permitted celebrations are rendered; pending logistics stay explicitly pending
 import { ChevronDown, MapPin } from 'lucide-react';
+import Image from 'next/image';
 import { Fragment } from 'react';
 import type { Celebration, CelebrationDetails, CelebrationInterlude, CelebrationVenue, CelebrationVenueDetails } from '@/types/celebrations';
 import { EditorialPhoto } from './editorial-photo';
+import { PoolPartySurprise } from './pool-party-surprise';
 import styles from './celebrations.module.css';
 
 function venueMapUrl(name: string) {
@@ -54,7 +56,6 @@ interface VenueDetailContent {
   endTime: string | null;
   departureTime: string | null;
   address: string | null;
-  mapsUrl: string | null;
   dressCode: string | null;
   directions: string | null;
   parking: string | null;
@@ -64,16 +65,15 @@ interface VenueDetailContent {
 
 function venueDetailContent(venueDetails: CelebrationVenueDetails | undefined, record: CelebrationDetails | undefined): VenueDetailContent {
   return {
-    description: confirmedText(venueDetails?.description) ?? confirmedText(record?.description_en),
+    description: confirmedText(record?.description_en) ?? confirmedText(venueDetails?.description),
     arrivalTime: displayTime(venueDetails?.arrivalTime),
-    startTime: displayTime(venueDetails?.startTime) ?? displayTime(record?.event_date),
-    endTime: displayTime(venueDetails?.endTime) ?? displayTime(record?.event_end_date),
+    startTime: displayTime(record?.event_date) ?? displayTime(venueDetails?.startTime),
+    endTime: displayTime(record?.event_end_date) ?? displayTime(venueDetails?.endTime),
     departureTime: displayTime(venueDetails?.departureTime),
-    address: confirmedText(venueDetails?.address) ?? confirmedText(record?.location_address),
-    mapsUrl: safeWebUrl(venueDetails?.mapsUrl) ?? safeWebUrl(record?.maps_url),
-    dressCode: confirmedText(venueDetails?.dressCode) ?? confirmedText(record?.dresscode_en),
-    directions: confirmedText(venueDetails?.directions) ?? confirmedText(record?.directions_en),
-    parking: confirmedText(venueDetails?.parking) ?? confirmedText(record?.parking_en),
+    address: confirmedText(record?.location_address) ?? confirmedText(venueDetails?.address),
+    dressCode: confirmedText(record?.dresscode_en) ?? confirmedText(venueDetails?.dressCode),
+    directions: confirmedText(record?.directions_en) ?? confirmedText(venueDetails?.directions),
+    parking: confirmedText(record?.parking_en) ?? confirmedText(venueDetails?.parking),
     transport: confirmedText(venueDetails?.transport),
     lookbookUrl: safeWebUrl(venueDetails?.lookbookUrl),
   };
@@ -81,28 +81,27 @@ function venueDetailContent(venueDetails: CelebrationVenueDetails | undefined, r
 
 function hasVenueDetails(details: VenueDetailContent) {
   return Boolean(details.description || details.arrivalTime || details.startTime || details.endTime || details.departureTime ||
-    details.address || details.mapsUrl || details.dressCode || details.directions || details.parking || details.transport || details.lookbookUrl);
+    details.address || details.dressCode || details.directions || details.parking || details.transport || details.lookbookUrl);
 }
 
-function detailHeading(event: Celebration, venue: CelebrationVenue) {
-  if (event.key === 'wedding' && venue.label === 'Ceremony') return 'Catholic wedding ceremony';
-  if (event.key === 'wedding' && venue.label === 'Reception') return 'Wedding reception';
-  return venue.label ?? venue.name;
+function detailHeading(venue: CelebrationVenue) {
+  return venue.detailsTitle ?? '';
 }
 
 const exampleDescription = 'Example only — placeholder copy for layout review. Not final event information.';
 
-function VenueDetails({ event, venue, content, index, isExample }: {
+function VenueDetails({ event, venue, content, index }: {
   event: Celebration;
   venue: CelebrationVenue;
   content: VenueDetailContent;
   index: number;
-  isExample: boolean;
 }) {
+  const timeRange = content.startTime && content.endTime ? `${content.startTime} – ${content.endTime}` : null;
   const rows = [
     ['Arrival', content.arrivalTime],
-    ['Starts', content.startTime],
-    ['Ends', content.endTime],
+    ['Time', timeRange],
+    ['Starts', timeRange ? null : content.startTime],
+    ['Ends', timeRange ? null : content.endTime],
     ['Departure', content.departureTime],
     ['Dress code', content.dressCode],
     ['Address', content.address],
@@ -110,31 +109,32 @@ function VenueDetails({ event, venue, content, index, isExample }: {
     ['Parking', content.parking],
     ['Transport', content.transport],
   ].filter((row): row is [string, string] => Boolean(row[1]));
-  const mapUrl = isExample ? null : content.mapsUrl ?? venueMapUrl(venue.name);
+  const title = detailHeading(venue);
 
   return (
-    <section className={styles.detailSection} aria-labelledby={`${event.key}-detail-${index}-title`}>
-      <h3 id={`${event.key}-detail-${index}-title`} className={styles.detailTitle}>{detailHeading(event, venue)}</h3>
-      {mapUrl ? <a href={mapUrl} target="_blank" rel="noopener noreferrer" className={styles.detailVenueLink}>
-        <MapPin size={16} strokeWidth={1.4} aria-hidden="true" focusable="false" />
-        <span>{venue.name}</span>
-      </a> : <p className={styles.detailVenueName}>{venue.name}</p>}
-      {content.description && <p className={styles.detailDescription}>{content.description}</p>}
-      {rows.length > 0 && <dl className={styles.detailList}>
-        {rows.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
-      </dl>}
-      {content.lookbookUrl && <a href={content.lookbookUrl} target="_blank" rel="noopener noreferrer" className={styles.lookbookLink}>
-        View lookbook <span aria-hidden="true">↗</span>
-      </a>}
+    <section className={styles.detailSection} aria-label={title || `${event.displayTitle ?? event.title} details`}>
+      {title && <h3 id={`${event.key}-detail-${index}-title`} className={styles.detailTitle}>{title}</h3>}
+      {event.key === 'pool-party' && content.description && content.lookbookUrl
+        ? <PoolPartySurprise description={content.description} time={timeRange} lookbookUrl={content.lookbookUrl} />
+        : <>
+          {content.description && <p className={styles.detailDescription}>{content.description}</p>}
+          {rows.length > 0 && <dl className={styles.detailList}>
+            {rows.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+          </dl>}
+          {content.lookbookUrl && <a href={content.lookbookUrl} target="_blank" rel="noopener noreferrer" className={styles.lookbookLink}>
+            View lookbook <span aria-hidden="true">↗</span>
+          </a>}
+        </>}
     </section>
   );
 }
 
-export function CelebrationsSchedule({ celebrations, details, interludes = [], showExampleDetails = false }: {
+export function CelebrationsSchedule({ celebrations, details, interludes = [], showExampleDetails = false, showLocalPhotos = false }: {
   celebrations: readonly Celebration[];
   details: readonly CelebrationDetails[];
   interludes?: readonly CelebrationInterlude[];
   showExampleDetails?: boolean;
+  showLocalPhotos?: boolean;
 }) {
   const entries = [
     ...celebrations.map(event => ({ kind: 'celebration' as const, date: event.date, event })),
@@ -182,19 +182,27 @@ export function CelebrationsSchedule({ celebrations, details, interludes = [], s
         const actualVenueDetails = venues.map(venue => {
           const venueRecord = record && sameVenue(record.location_name, venue.name) ? record : undefined;
           const content = venueDetailContent(venue.details, venueRecord);
-          return { venue, content, isExample: false };
+          return { venue, content };
         }).filter(item => hasVenueDetails(item.content));
         const venueDetails = actualVenueDetails.length > 0 || !showExampleDetails
           ? actualVenueDetails
           : venues.map(venue => ({
             venue,
             content: venueDetailContent({ description: exampleDescription }, undefined),
-            isExample: true,
           }));
+        const localPhoto = showLocalPhotos && event.localPhotoPreviewId ? {
+          src: `/api/local-photo/${event.localPhotoPreviewId}`,
+          alt: '',
+        } : null;
         return (
           <Fragment key={event.key}>
           <section id={event.key} aria-labelledby={`${event.key}-title`} className={styles.event}>
-            <div className={styles.eventGrid}>
+            <div className={styles.eventFeature}>
+            {localPhoto && <div className={styles.eventBackdrop} aria-hidden="true">
+              <Image src={localPhoto.src} alt={localPhoto.alt} fill unoptimized
+                sizes="(max-width: 900px) 92vw, 94vw" className={styles.eventBackdropImage} />
+            </div>}
+            <div className={`${styles.eventGrid} ${localPhoto ? styles.eventGridBackdrop : ''}`}>
               <div className={styles.dateRail}>
                 <time dateTime={event.date}>
                   <span className={styles.dateNumber}>{event.date.slice(-2)}</span>
@@ -215,7 +223,7 @@ export function CelebrationsSchedule({ celebrations, details, interludes = [], s
                   </div>)}
                 </div>
               </div>
-              <EditorialPhoto
+              {!localPhoto && <EditorialPhoto
                 photo={null}
                 aspect="landscape"
                 tone={event.key === 'pool-party' ? 'clay' : 'olive'}
@@ -223,7 +231,8 @@ export function CelebrationsSchedule({ celebrations, details, interludes = [], s
                 placeholderLabel={event.key === 'roce' ? 'Villa Mangiacane photograph to follow' : event.key === 'pool-party' ? 'Pool Party photograph to follow' : 'Ceremony and reception photographs to follow'}
                 className={styles.eventPhoto}
                 sizes="(max-width: 900px) 90vw, (max-width: 1200px) 32vw, 380px"
-              />
+              />}
+            </div>
             </div>
             {venueDetails.length > 0 && <details className={styles.eventDetails}>
               <summary>
@@ -232,8 +241,8 @@ export function CelebrationsSchedule({ celebrations, details, interludes = [], s
                 <ChevronDown size={17} strokeWidth={1.4} aria-hidden="true" focusable="false" />
               </summary>
               <div className={styles.detailBody}>
-                {venueDetails.map(({ venue, content, isExample }, detailIndex) => <VenueDetails key={`${event.key}-details-${venue.name}`}
-                  event={event} venue={venue} content={content} index={detailIndex} isExample={isExample} />)}
+                {venueDetails.map(({ venue, content }, detailIndex) => <VenueDetails key={`${event.key}-details-${venue.name}`}
+                  event={event} venue={venue} content={content} index={detailIndex} />)}
               </div>
             </details>}
           </section>

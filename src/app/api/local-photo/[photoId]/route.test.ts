@@ -45,6 +45,16 @@ describe('local photo route', () => {
     expect(mocks.readFile).toHaveBeenCalledWith(expect.stringMatching(/pictures_to_use[\\/]20260521_0062_phosart\.photography\.jpg$/));
   });
 
+  it('serves allowlisted Celebrations photos as AVIF from the ignored source folder', async () => {
+    vi.stubEnv('NODE_ENV', 'development');
+    mocks.hasSiteAccess.mockResolvedValue(true);
+    mocks.readFile.mockResolvedValue(Buffer.from('avif bytes'));
+    const response = await GET(request(), { params: Promise.resolve({ photoId: 'celebration-villa-mangiacane' }) });
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-type')).toBe('image/avif');
+    expect(mocks.readFile).toHaveBeenCalledWith(expect.stringMatching(/pictures_to_use[\\/]celebrations_page_photos[\\/]Villa Mangiacane\.avif$/));
+  });
+
   it('does not read files for unknown identifiers', async () => {
     vi.stubEnv('NODE_ENV', 'development');
     mocks.hasSiteAccess.mockResolvedValue(true);
