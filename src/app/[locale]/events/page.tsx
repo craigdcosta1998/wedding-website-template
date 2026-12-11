@@ -8,6 +8,7 @@ import { WEDDING_CONFIG } from '@/config/wedding';
 import { CELEBRATION_INTERLUDES } from '@/config/celebrations';
 import { getCelebrationsPageData } from '@/lib/celebration-access';
 import { CelebrationsSchedule } from '@/components/editorial/celebrations-schedule';
+import { CelebrationWelcome } from '@/components/editorial/celebration-welcome';
 import journal from '@/components/editorial/journal.module.css';
 import styles from '@/components/editorial/celebrations.module.css';
 
@@ -35,8 +36,10 @@ export default async function EventsPage({ params, searchParams }: EventsPagePro
         <section className={styles.hero} aria-labelledby="celebrations-heading">
           <h1 id="celebrations-heading" className={styles.title}>The <span>Celebrations</span></h1>
           <div className={styles.heroBottom}>
-            <p className={styles.dateRange}>{WEDDING_CONFIG.celebrationDateRange}</p>
-            <p className={styles.introduction}>Specific timings to follow.</p>
+            <div className={styles.heroDateGroup}>
+              <p className={styles.dateRange}>{WEDDING_CONFIG.celebrationDateRange}</p>
+              <CelebrationWelcome />
+            </div>
           </div>
         </section>
         <CelebrationsSchedule celebrations={celebrations} details={details} interludes={CELEBRATION_INTERLUDES}

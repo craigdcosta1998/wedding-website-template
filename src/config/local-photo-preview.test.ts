@@ -16,15 +16,17 @@ describe('local photo preview allowlist', () => {
     expect(LOCAL_HERO_PHOTO.file).not.toMatch(/[\\/]/);
   });
 
-  it('allows only the two named Celebrations AVIFs and reports their media type', () => {
+  it('allows only the named Celebrations photos and reports their media types', () => {
     expect(LOCAL_CELEBRATION_PHOTOS).toEqual([
       { id: 'celebration-villa-mangiacane', file: 'celebrations_page_photos/Villa Mangiacane.avif' },
       { id: 'celebration-pool-party', file: 'celebrations_page_photos/Pool party.avif' },
+      { id: 'celebration-break-florence', file: 'celebrations_page_photos/flornece pic.jpg' },
+      { id: 'celebration-wedding-villa', file: 'celebrations_page_photos/villa.jfif' },
     ]);
     for (const photo of LOCAL_CELEBRATION_PHOTOS) {
       expect(getLocalPhotoFilename(photo.id)).toBe(photo.file);
       expect(photo.file.split(/[\\/]/)).not.toContain('..');
-      expect(getLocalPhotoContentType(photo.id)).toBe('image/avif');
+      expect(getLocalPhotoContentType(photo.id)).toBe(photo.file.endsWith('.avif') ? 'image/avif' : 'image/jpeg');
     }
   });
 

@@ -13,6 +13,8 @@ export const LOCAL_HERO_PHOTO = { id: 'hero-beach-standing', file: 'beach_propos
 export const LOCAL_CELEBRATION_PHOTOS = [
   { id: 'celebration-villa-mangiacane', file: 'celebrations_page_photos/Villa Mangiacane.avif' },
   { id: 'celebration-pool-party', file: 'celebrations_page_photos/Pool party.avif' },
+  { id: 'celebration-break-florence', file: 'celebrations_page_photos/flornece pic.jpg' },
+  { id: 'celebration-wedding-villa', file: 'celebrations_page_photos/villa.jfif' },
 ] as const;
 
 const photoById = new Map<string, string>([

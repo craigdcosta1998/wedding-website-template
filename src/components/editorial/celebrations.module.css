@@ -5,9 +5,49 @@
 .hero { padding-block: 78px 58px; }
 .title { margin-top: 0; color: var(--oxblood); font-family: var(--font-handwritten), Georgia, serif; font-size: clamp(64px, 9.4vw, 144px); font-weight: 400; line-height: .97; letter-spacing: -.045em; }
 .title span { font-style: italic; }
-.heroBottom { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: end; margin-top: 40px; }
+.heroBottom { margin-top: 40px; }
+.heroDateGroup { display: grid; justify-items: start; gap: 12px; }
+.welcomeAction { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.celebrationStatus { color: var(--ink); font-family: Georgia, 'Times New Roman', serif; font-size: 12px; line-height: 1.5; }
 .dateRange { color: var(--ink); font-family: var(--font-handwritten), Georgia, serif; font-size: 25px; line-height: 1.2; }
-.introduction { max-width: 320px; color: var(--ink); font-family: var(--font-handwritten), Georgia, serif; font-size: 23px; line-height: 1.3; }
+.celebrationWelcome { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; padding: 0; color: var(--oxblood); background: transparent; border: 0; border-bottom: 1px solid var(--rule); cursor: pointer; font-family: Georgia, 'Times New Roman', serif; font-size: 13px; line-height: 1.4; text-align: left; }
+.champagneSymbol { display: inline-block; width: 34px; height: 38px; flex: 0 0 34px; line-height: 1; transform-origin: center; }
+.champagneSymbol svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.champagneSymbolVibrating { animation: champagne-vibrate 1.5s ease-in-out both; }
+.celebrationWelcome:hover { color: var(--terracotta); }
+.celebrationWelcome:focus-visible { outline: 2px solid var(--oxblood); outline-offset: 3px; }
+.confettiLayer { position: fixed; z-index: 1000; inset: 0; overflow: hidden; pointer-events: none; }
+.confettiPiece { position: absolute; top: -14px; width: 8px; height: 13px; opacity: 0; animation-name: confetti-fall; animation-timing-function: ease-in; animation-fill-mode: both; }
+.champagneLayer { position: fixed; z-index: 1001; inset: 0; overflow: hidden; pointer-events: none; }
+.champagneJet { position: absolute; width: 4px; height: 78px; border-radius: 50%; background: linear-gradient(to top, rgba(235, 190, 76, 0), #f5d475 55%, rgba(255, 244, 190, .95)); opacity: 0; transform-origin: center bottom; animation: champagne-spray 950ms cubic-bezier(.2, .7, .35, 1) both; }
+.champagneDrop { position: absolute; width: 7px; height: 11px; border-radius: 70% 20% 65% 50%; background: #f1c855; opacity: 0; animation: champagne-drip 760ms ease-in both; }
+.champagneCork { position: absolute; width: 9px; height: 16px; border: 1px solid #6d422e; border-radius: 40% 40% 35% 35%; background: #b98655; opacity: 0; animation: champagne-cork 850ms cubic-bezier(.18, .72, .28, 1) both; }
+@keyframes confetti-fall {
+  0% { opacity: 0; transform: translate3d(-50%, -50%, 0) scale(.2) rotate(0); }
+  8% { opacity: 1; }
+  30% { opacity: 1; transform: translate3d(calc(-50% + var(--confetti-burst-x)), calc(-50% + var(--confetti-burst-y)), 0) scale(1) rotate(var(--confetti-burst-spin)); }
+  100% { opacity: 0; transform: translate3d(calc(-50% + var(--confetti-burst-x) + var(--confetti-fall-x)), 110vh, 0) rotate(var(--confetti-spin)); }
+}
+@keyframes champagne-spray {
+  0% { opacity: 0; transform: translate(-50%, -100%) rotate(var(--champagne-angle)) scaleY(.1); }
+  12% { opacity: .95; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--champagne-x)), calc(-100% + var(--champagne-y))) rotate(var(--champagne-angle)) scaleY(1.25); }
+}
+@keyframes champagne-vibrate {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0); }
+  12%, 36%, 60%, 84% { transform: translate3d(-1px, 0, 0) rotate(-8deg); }
+  24%, 48%, 72%, 94% { transform: translate3d(1px, 0, 0) rotate(8deg); }
+}
+@keyframes champagne-drip {
+  0% { opacity: 0; transform: translate3d(-50%, -8px, 0) scale(.55); }
+  16% { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(-50%, var(--champagne-fall), 0) scale(.9); }
+}
+@keyframes champagne-cork {
+  0% { opacity: 0; transform: translate(-50%, -60%) rotate(0); }
+  12% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(-50% + 74px), calc(-60% - 125px)) rotate(540deg); }
+}
 .celebrations .preview a:hover { color: var(--oxblood); }
 .schedule { padding-top: 0; }
 .event { padding-block: 54px 42px; scroll-margin-top: 30px; }
@@ -46,6 +86,8 @@
 .detailBody { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: clamp(22px, 4vw, 54px); padding-top: 22px; font-family: Georgia, 'Times New Roman', serif; font-style: normal; }
 .detailSection { min-width: 0; padding-top: 12px; border-top: 1px solid var(--rule); }
 .detailTitle { margin: 0; color: var(--oxblood); font-family: Georgia, 'Times New Roman', serif; font-size: clamp(21px, 2.2vw, 28px); font-weight: 400; line-height: 1.2; }
+.scheduleLines { display: grid; gap: 9px; margin: 0; padding: 0; font-size: 16px; line-height: 1.65; list-style: none; }
+.scheduleLines strong { font-weight: 700; }
 .detailDescription { max-width: 52rem; margin-top: 12px; font-family: Georgia, 'Times New Roman', serif; font-size: 16px; font-style: normal; line-height: 1.65; white-space: pre-line; }
 .returnMessage { margin: 12px 0 0; color: var(--oxblood); font-family: Georgia, 'Times New Roman', serif; font-size: clamp(20px, 2.1vw, 26px); font-style: normal; line-height: 1.4; }
 .detailList { margin-top: 10px; font-size: 13px; line-height: 1.6; }
@@ -53,6 +95,7 @@
 .detailList dt { color: var(--oxblood); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
 .detailList dd { min-width: 0; white-space: pre-line; overflow-wrap: anywhere; }
 .lookbookLink { display: inline-flex; min-height: 44px; align-items: center; gap: 12px; margin-top: 10px; color: var(--oxblood); border-bottom: 1px solid var(--rule); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
+.lookbookPending { color: var(--ink); opacity: .72; }
 .eventDetails[open] .detailBody { animation: detail-reveal 180ms ease-out both; }
 @keyframes detail-reveal {
   from { opacity: 0; transform: translateY(-4px); }
@@ -63,6 +106,11 @@
 .closing p { max-width: 370px; color: var(--ink); font-family: var(--font-handwritten), Georgia, serif; font-size: 22px; line-height: 1.3; }
 
 @media (min-width: 901px) {
+  .eventFeatureWithBackdrop { min-height: clamp(390px, 28vw, 520px); }
+  .eventBackdropImageRoce { object-position: 50% 40%; }
+  .eventBackdropImageBreak { object-position: 50% 45%; }
+  .eventBackdropImageWedding { object-position: 50% 78%; }
+  .eventBackdropImagePoolParty { object-position: 50% 68%; }
   .eventGrid .dateRail { align-self: center; padding-top: 0; }
 }
 @media (max-width: 900px) {
@@ -81,9 +129,9 @@
   .hero { padding-block: 42px 34px; }
   .title { font-size: clamp(52px, 12vw, 84px); }
   .title span { display: block; }
-  .heroBottom { grid-template-columns: 1fr; gap: 22px; margin-top: 28px; }
+  .heroBottom { margin-top: 28px; }
+  .heroDateGroup { gap: 10px; }
   .dateRange { font-size: 23px; }
-  .introduction { max-width: 275px; font-size: 21px; }
   .event { padding-block: 34px 27px; }
   .eventFeature { min-height: 0; padding: 18px 12px; }
   .eventGrid { gap: 12px; }
@@ -104,6 +152,8 @@
   .preview { flex-direction: column; gap: 6px; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .confettiLayer, .champagneLayer { display: none; }
+  .champagneSymbolVibrating { animation: none; }
   .eventDetails summary svg { transition: none; }
   .eventDetails[open] .detailBody { animation: none; }
 }

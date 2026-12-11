@@ -9,16 +9,23 @@ export const CELEBRATIONS: readonly Celebration[] = [
     displayVenues: [{
       name: 'Villa Mangiacane', kind: 'villa', details: {
         description: 'Catholic tradition, Indian roots, Dubai upbringing, but set in Florence!',
-        startTime: '6 PM', endTime: '11 PM',
+        startTime: '6 PM', endTime: '11 PM', lookbookPending: true,
       },
     }],
   },
   {
     key: 'wedding', day: 3, date: '2027-09-14', title: 'The wedding', displayTitle: 'Wedding Day', venue: 'Villa Corsini',
+    localPhotoPreviewId: 'celebration-wedding-villa',
     displayVenues: [
-      { name: 'Santa Maria Novella', kind: 'church', label: 'Ceremony', detailsTitle: 'Wedding Mass', details: { startTime: '3:00 PM', endTime: '4:30 PM' } },
-      { name: 'Villa Corsini', kind: 'villa', label: 'Reception', detailsTitle: 'Wedding Reception', details: {
-        description: 'Cocktail hour from 7:00 to 8:00 PM\nMain reception from 8:00 to very, very late',
+      { name: 'Basilica di Santa Maria Novella', matchName: 'Santa Maria Novella', kind: 'church', label: 'Ceremony', details: {
+        scheduleLines: [{ segments: [{ text: 'Catholic ceremony from 3 to 4 PM' }] }],
+      } },
+      { name: 'Villa Corsini', kind: 'villa', label: 'Reception', details: {
+        scheduleLines: [
+          { segments: [{ text: 'Cocktail hour from 6 to 7 PM' }] },
+          { segments: [{ text: 'Reception from 8 PM to very, ' }, { text: 'very', emphasis: 'strong' }, { text: ' late' }] },
+        ],
+        lookbookPending: true,
       } },
     ],
     audience: 'all-guests',
@@ -38,5 +45,8 @@ export const CELEBRATIONS: readonly Celebration[] = [
 
 // Display-only schedule copy; interludes are not invitation or RSVP events.
 export const CELEBRATION_INTERLUDES: readonly CelebrationInterlude[] = [
-  { date: '2027-09-13', title: 'Break', description: 'A day to catch your breath and enjoy Florence' },
+  {
+    date: '2027-09-13', title: 'Break', description: 'A day to catch your breath and enjoy Florence',
+    localPhotoPreviewId: 'celebration-break-florence',
+  },
 ];

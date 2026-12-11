@@ -27,6 +27,7 @@ import { CELEBRATIONS, CELEBRATION_INTERLUDES } from '@/config/celebrations';
 import { getCelebrationsPageData, selectInvitedCelebrations } from './celebration-access';
 import EventsPage from '@/app/[locale]/events/page';
 import { CelebrationsSchedule } from '@/components/editorial/celebrations-schedule';
+import celebrationStyles from '@/components/editorial/celebrations.module.css';
 
 async function page(preview?: string | string[]) {
   return renderToStaticMarkup(await EventsPage({
@@ -110,7 +111,8 @@ describe('celebration invitation filtering', () => {
     expect(html).toContain('>Break</h2>');
     expect(html).toContain('A day to catch your breath and enjoy Florence');
     expect(html).toContain('dateTime="2027-09-13"');
-    expect(html).toContain('Specific timings to follow.');
+    expect(html).not.toContain('Specific timings to follow.');
+    expect(html).toContain('Click to start celebrating early');
     expect(html).toContain('We cannot wait to celebrate with you!');
     expect(html).toContain('The <span>Celebrations</span>');
     expect(html.match(/viewBox="0 0 1200 14"/g)).toHaveLength(1);
@@ -125,7 +127,10 @@ describe('celebration invitation filtering', () => {
       expect(html).not.toContain(privateText);
     }
     expect(html).not.toContain('Planning preview');
-    expect(CELEBRATION_INTERLUDES).toEqual([{ date: '2027-09-13', title: 'Break', description: 'A day to catch your breath and enjoy Florence' }]);
+    expect(CELEBRATION_INTERLUDES).toEqual([{
+      date: '2027-09-13', title: 'Break', description: 'A day to catch your breath and enjoy Florence',
+      localPhotoPreviewId: 'celebration-break-florence',
+    }]);
     expect(CELEBRATIONS.map(event => event.key)).not.toContain('welcome-party');
     expect(CELEBRATIONS.map(event => event.title)).not.toContain('Break');
     expect(mocks.createServiceClient).not.toHaveBeenCalled();
@@ -150,7 +155,16 @@ describe('celebration invitation filtering', () => {
     expect(allEventsHtml).toContain('href="/events?preview=guest"');
     expect(allEventsHtml).toContain('>Roce</h2>');
     expect(allEventsHtml).toContain('src="/api/local-photo/celebration-villa-mangiacane"');
+    expect(allEventsHtml).toContain('src="/api/local-photo/celebration-wedding-villa"');
+    expect(allEventsHtml).toContain('src="/api/local-photo/celebration-break-florence"');
+    expect(allEventsHtml).not.toContain('Florence city photograph to follow');
+    expect(allEventsHtml).not.toContain('Ceremony and reception photographs to follow');
     const pageDocument = new DOMParser().parseFromString(allEventsHtml, 'text/html');
+    expect(pageDocument.querySelector('#roce img')?.classList.contains(celebrationStyles.eventBackdropImageRoce!)).toBe(true);
+    expect(pageDocument.querySelector('#wedding img')?.classList.contains(celebrationStyles.eventBackdropImageWedding!)).toBe(true);
+    expect(pageDocument.querySelector('#pool-party img')?.classList.contains(celebrationStyles.eventBackdropImagePoolParty!)).toBe(true);
+    expect(pageDocument.querySelector('section[aria-labelledby="interlude-2027-09-13-title"] img')?.classList.contains(celebrationStyles.eventBackdropImageBreak!)).toBe(true);
+    expect(pageDocument.querySelectorAll(`.${celebrationStyles.eventFeatureWithBackdrop}`)).toHaveLength(4);
     const roceSection = pageDocument.querySelector('#roce');
     const roceFeature = Array.from(roceSection?.querySelectorAll('div') ?? []).find(element => element.className.includes('eventFeature'));
     const roceDetails = roceSection?.querySelector('details');
@@ -172,12 +186,15 @@ describe('celebration invitation filtering', () => {
 
     const guestHtml = await page('guest');
     expect(guestHtml).not.toContain('/api/local-photo/');
+    expect(guestHtml).not.toContain(celebrationStyles.eventFeatureWithBackdrop);
     expect(guestHtml).not.toContain('Planning preview');
     expect(guestHtml).not.toContain('Villa Mangiacane');
     expect(guestHtml).not.toContain('>Roce</h2>');
     expect(guestHtml).not.toContain('>Pool Party</h2>');
     expect(guestHtml).toContain('>Wedding Day</h2>');
     expect(guestHtml).toContain('>Break</h2>');
+    expect(guestHtml).toContain('Florence city photograph to follow');
+    expect(guestHtml).toContain('Ceremony and reception photographs to follow');
     expect(mocks.household).not.toHaveBeenCalled();
 
     expect(await page('planning')).toContain('>Pool Party</h2>');
@@ -208,23 +225,27 @@ describe('celebration invitation filtering', () => {
     expect(planningHtml.match(/View Details/g)).toHaveLength(3);
     expect(planningHtml).not.toContain('Example only');
     expect(planningHtml).toContain('Catholic tradition, Indian roots, Dubai upbringing, but set in Florence!');
-    expect(planningHtml).toContain('Wedding Mass');
-    expect(planningHtml).toContain('Wedding Reception');
-    expect(planningHtml).toContain('3:00 PM – 4:30 PM');
+    expect(planningHtml).toContain('Catholic ceremony from 3 to 4 PM');
+    expect(planningHtml).toContain('Cocktail hour from 6 to 7 PM');
+    expect(planningHtml).toContain('Reception from 8 PM to very, <strong>very</strong> late');
+    expect(planningHtml).not.toContain('Wedding Mass');
+    expect(planningHtml).not.toContain('Wedding Reception');
+    expect(planningHtml).toContain('aria-label="Wedding schedule"');
+    expect(planningHtml).toContain('aria-disabled="true">View lookbook');
     expect(planningHtml).toContain('1:00 PM – 5:00 PM');
     expect(planningHtml).toContain('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
     expect(planningHtml.match(/<span class="_[^"]*venueName_[^"]*">Villa Mangiacane<\/span>/g)).toHaveLength(2);
     expect(planningHtml).not.toContain('Break details');
 
     const guestHtml = await page('guest');
-    expect(guestHtml).toContain('Wedding Mass');
+    expect(guestHtml).toContain('Catholic ceremony from 3 to 4 PM');
     expect(guestHtml).not.toContain('Roce');
     expect(guestHtml).not.toContain('Pool Party');
     expect(guestHtml).not.toContain('Example only');
 
     vi.stubEnv('NODE_ENV', 'production');
     const productionHtml = await page('planning');
-    expect(productionHtml).toContain('Wedding Mass');
+    expect(productionHtml).toContain('Catholic ceremony from 3 to 4 PM');
     expect(productionHtml).not.toContain('Example only');
   });
 
@@ -325,7 +346,7 @@ describe('celebration invitation filtering', () => {
     expect(unsafeHtml).toContain('Confirmed details for wedding-record');
     expect(unsafeHtml).toContain('Confirmed address');
     expect(unsafeHtml).toContain('16:00');
-    expect(unsafeHtml).toContain('Wedding Reception');
+    expect(unsafeHtml).toContain('Cocktail hour from 6 to 7 PM');
     expect(unsafeHtml).not.toContain('Catholic wedding ceremony');
     expect(unsafeHtml).not.toContain('javascript:');
 
@@ -358,27 +379,32 @@ describe('celebration invitation filtering', () => {
     expect(safeHtml).toContain('View lookbook');
   });
 
-  it('keeps Wedding Day detail subsections separate by exact venue association', () => {
+  it('renders Wedding Day schedule as one vertical list and retains legacy church venue matching', () => {
     const wedding = {
       ...CELEBRATIONS.find(event => event.key === 'wedding')!,
       databaseEventId: 'wedding-record',
       displayVenues: [
-        { name: 'Santa Maria Novella', kind: 'church' as const, label: 'Ceremony', detailsTitle: 'Wedding Mass', details: { description: 'Confirmed ceremony information' } },
-        { name: 'Villa Corsini', kind: 'villa' as const, label: 'Reception', detailsTitle: 'Wedding Reception' },
+        { name: 'Basilica di Santa Maria Novella', matchName: 'Santa Maria Novella', kind: 'church' as const, label: 'Ceremony', details: {
+          description: 'Confirmed ceremony information', scheduleLines: [{ segments: [{ text: 'Catholic ceremony from 3 to 4 PM' }] }],
+        } },
+        { name: 'Villa Corsini', kind: 'villa' as const, label: 'Reception', details: {
+          scheduleLines: [{ segments: [{ text: 'Cocktail hour from 6 to 7 PM' }] }, { segments: [{ text: 'Reception from 8 PM' }] }],
+        } },
       ],
     };
     const html = renderToStaticMarkup(<CelebrationsSchedule celebrations={[wedding]} details={[detail('wedding-record')]} />);
-    expect(html).toContain('Wedding Mass');
-    expect(html).toContain('Wedding Reception');
+    expect(html).toContain('aria-label="Wedding schedule"');
+    expect(html).not.toContain('Wedding Mass');
+    expect(html).not.toContain('Wedding Reception');
     expect(html).toContain('Confirmed ceremony information');
     expect(html).toContain('Confirmed details for wedding-record');
-    expect(html.indexOf('Wedding Mass')).toBeLessThan(html.indexOf('Confirmed ceremony information'));
-    expect(html.indexOf('Wedding Reception')).toBeLessThan(html.indexOf('Confirmed details for wedding-record'));
+    expect(html.indexOf('Catholic ceremony from 3 to 4 PM')).toBeLessThan(html.indexOf('Cocktail hour from 6 to 7 PM'));
+    expect(html.indexOf('Cocktail hour from 6 to 7 PM')).toBeLessThan(html.indexOf('Reception from 8 PM'));
 
     const unmatched = renderToStaticMarkup(<CelebrationsSchedule celebrations={[wedding]} details={[
       detail('wedding-record', { location_name: 'Unmatched venue' }),
     ]} />);
-    expect(unmatched).toContain('Wedding Mass');
+    expect(unmatched).toContain('Catholic ceremony from 3 to 4 PM');
     expect(unmatched).not.toContain('Wedding reception');
     expect(unmatched).not.toContain('Confirmed details for wedding-record');
   });
@@ -392,9 +418,9 @@ describe('celebration invitation filtering', () => {
     expect(html.indexOf('Ceremony')).toBeLessThan(html.indexOf('Santa Maria Novella'));
     expect(html.indexOf('Reception')).toBeLessThan(html.indexOf('Villa Corsini'));
     expect(html).toContain('role="img" aria-label="Ceremony and reception photographs to follow"');
-    expect(html).toContain('aria-label="Open Santa Maria Novella in Google Maps"');
+    expect(html).toContain('aria-label="Open Basilica di Santa Maria Novella in Google Maps"');
     expect(html).toContain('aria-label="Open Villa Corsini in Google Maps"');
-    expect(html).toContain('href="https://www.google.com/maps/search/?api=1&amp;query=Santa+Maria+Novella"');
+    expect(html).toContain('href="https://www.google.com/maps/search/?api=1&amp;query=Basilica+di+Santa+Maria+Novella"');
     expect(html).toContain('href="https://www.google.com/maps/search/?api=1&amp;query=Villa+Corsini"');
     expect(html).toContain('target="_blank" rel="noopener noreferrer"');
   });

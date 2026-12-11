@@ -55,6 +55,19 @@ describe('local photo route', () => {
     expect(mocks.readFile).toHaveBeenCalledWith(expect.stringMatching(/pictures_to_use[\\/]celebrations_page_photos[\\/]Villa Mangiacane\.avif$/));
   });
 
+  it.each([
+    ['celebration-break-florence', /pictures_to_use[\\/]celebrations_page_photos[\\/]flornece pic\.jpg$/],
+    ['celebration-wedding-villa', /pictures_to_use[\\/]celebrations_page_photos[\\/]villa\.jfif$/],
+  ])('serves %s as JPEG from the ignored source folder', async (photoId, pathPattern) => {
+    vi.stubEnv('NODE_ENV', 'development');
+    mocks.hasSiteAccess.mockResolvedValue(true);
+    mocks.readFile.mockResolvedValue(Buffer.from('jpeg bytes'));
+    const response = await GET(request(), { params: Promise.resolve({ photoId }) });
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-type')).toBe('image/jpeg');
+    expect(mocks.readFile).toHaveBeenCalledWith(expect.stringMatching(pathPattern));
+  });
+
   it('does not read files for unknown identifiers', async () => {
     vi.stubEnv('NODE_ENV', 'development');
     mocks.hasSiteAccess.mockResolvedValue(true);

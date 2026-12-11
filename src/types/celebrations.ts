@@ -4,6 +4,7 @@ export type CelebrationVenueKind = 'greenhouse' | 'church' | 'villa';
 
 export interface CelebrationVenue {
   name: string;
+  matchName?: string;
   kind: CelebrationVenueKind;
   label?: string;
   detailsTitle?: string;
@@ -12,6 +13,7 @@ export interface CelebrationVenue {
 
 export interface CelebrationVenueDetails {
   description?: string;
+  scheduleLines?: readonly CelebrationScheduleLine[];
   arrivalTime?: string;
   startTime?: string;
   endTime?: string;
@@ -23,6 +25,11 @@ export interface CelebrationVenueDetails {
   parking?: string;
   transport?: string;
   lookbookUrl?: string;
+  lookbookPending?: boolean;
+}
+
+export interface CelebrationScheduleLine {
+  segments: readonly { text: string; emphasis?: 'strong' }[];
 }
 
 export interface Celebration {
@@ -43,6 +50,7 @@ export interface CelebrationInterlude {
   date: string;
   title: string;
   description: string;
+  localPhotoPreviewId?: string;
 }
 
 export interface CelebrationDetails {
