@@ -302,3 +302,8 @@ Next review: supply the real couple photograph, verify its desktop/mobile crops 
 - The first technical final review caught a selector mismatch: the scoped `.page` width rule did not match the Events container. The container now includes both the shared `journal.page` class and the local `styles.page` class. Fresh desktop/tablet/mobile renders verified the wider container at 1339.3px / 692.6px / 337.3px respectively, with no horizontal overflow.
 - Final independent reviews: design `APPROVED` after fresh Chrome screenshots at desktop, 768×1024, and 390×844; technical `APPROVED` after reviewing the corrected container class and access/data paths. The final candidate is the uncommitted working tree on `feature/celebrations-page`, based on `013f55de1923146cf3fc4844803e3f4b5ce83395`.
 - Checks on the final candidate: 266 tests across 18 files passed; scoped lint, explicit TypeScript, production build, and `git diff --check` passed. The build retains the existing middleware-convention deprecation warning. Google Maps place-name links were not opened; exact addresses and timings remain pending.
+# RSVP backend verification — December 17, 2026
+
+The `feature/rsvp-backend` candidate based on `ddf5374` preserves the guest layout and admin appearance. Design and technical final reviewers approved the scoped changes. The technical reviewer used Sol. Admin CSV output now distinguishes declines from unanswered events.
+
+Lint, explicit TypeScript checking, 288 tests, production build and Chrome browser E2E passed. The E2E run uses a loopback Supabase-shaped adapter and disposable PostgreSQL, including admin export. Hosted Supabase Auth/PostgREST, real event mappings and invitation records remain unverified. No deployment or real credentials were used.

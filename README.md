@@ -131,3 +131,8 @@ See [CLAUDE.md](./CLAUDE.md) for detailed architecture documentation — read th
 ## License
 
 Use this however you like for your own wedding.
+# RSVP backend verification
+
+Run `npm.cmd run test:run -- --configLoader runner` for the automated suite, including the full PostgreSQL migration chain and transaction tests. Run `npm.cmd run test:rsvp:e2e` for the browser-to-database test. It requires Node.js and an installed Chrome or Chromium browser. Set `RSVP_CHROME_PATH` if the executable is outside the standard locations.
+
+The E2E command starts an isolated Next.js copy, a loopback-only Supabase REST/Auth adapter, and an in-memory PostgreSQL database with synthetic fixtures. It tests invitation entry, event grants, validation, dietary capture, updates, revocation and admin CSV export. It does not connect to hosted Supabase or issue real invitations. Hosted integration and real event mappings still require verification before launch.

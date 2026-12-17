@@ -97,11 +97,10 @@ export function HouseholdList({ households, locale, events, guestEvents }: House
         `${g.first_name} ${g.last_name}`,
         g.rsvp_status,
         g.dietary_restrictions || '',
-        ...events.map((e) =>
-          guestEvents.some(
-            (ge) => ge.guest_id === g.id && ge.event_id === e.id && ge.status === 'accepted'
-          ) ? 'Yes' : 'No'
-        ),
+        ...events.map((e) => {
+          const answer = guestEvents.find(ge => ge.guest_id === g.id && ge.event_id === e.id);
+          return answer?.status === 'accepted' ? 'Yes' : answer?.status === 'declined' ? 'No' : 'No response';
+        }),
       ])
     );
 

@@ -6,6 +6,7 @@ import { createServiceClient } from '@/lib/supabase/server';
 import { setSession, clearSession } from '@/lib/session';
 import { checkRateLimit } from '@/lib/rate-limit';
 import { hasHouseholdAccessConfig, hasSiteAccess } from '@/lib/household-access';
+import { CELEBRATIONS } from '@/config/celebrations';
 
 export interface AuthResult {
   success: boolean;
@@ -45,6 +46,15 @@ export async function authenticateWithCode(code: string): Promise<AuthResult> {
     }
     if (!household) {
       return { success: false, error: 'Invalid code' };
+    }
+
+    // Do not open a session that cannot display a complete invitation.
+    const links = await supabase.from('celebration_event_links').select('celebration_key');
+    const members = await supabase.from('guests').select('id').eq('household_id', household.id).limit(1);
+    if (links.error || !links.data || !CELEBRATIONS.every(event =>
+      links.data.some((link: { celebration_key: string }) => link.celebration_key === event.key)
+    ) || members.error || !members.data?.length) {
+      return { success: false, error: 'Invitations are not available yet. Please check back soon.' };
     }
 
     await setSession({

@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Linked experimental worktrees contain their own generated Next.js output.
+    ".hero-experiments/**",
   ]),
 ]);
 

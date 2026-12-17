@@ -47,8 +47,8 @@ export async function getVerifiedHousehold() {
       return link && (event.audience === 'all-guests' || grantedIds.has(link.event_id))
         ? [{ ...event, databaseEventId: link.event_id }] : [];
     });
-    // Partial setup cannot silently omit a common celebration from RSVP.
-    if (!CELEBRATIONS.filter(e => e.audience === 'all-guests').every(e => celebrations.some(c => c.key === e.key))) return null;
+    // A missing selective link could silently omit an invitation. Match the database guard.
+    if (!CELEBRATIONS.every(event => eventLinks.some(link => link.celebration_key === event.key))) return null;
     return { household: household.data as { id: string; auth_version: string; primary_contact_name: string; primary_contact_email: string | null },
       members: members.data as HouseholdMember[], celebrations };
   } catch { return null; }

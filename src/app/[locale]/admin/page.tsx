@@ -25,18 +25,26 @@ export default async function AdminPage({ params }: AdminPageProps) {
   const t = await getTranslations('admin');
   const supabase = await createServiceClient();
 
-  const { data: households } = await supabase
+  const householdResult = await supabase
     .from('households')
-    .select('*, guests(*)');
+    .select('id,household_code,primary_contact_name,primary_contact_email,invitation_type,guests(id,first_name,last_name,rsvp_status,meal_choice,dietary_restrictions,age_category)');
 
-  const { data: events } = await supabase
+  const eventResult = await supabase
     .from('events')
     .select('id, name_de, name_en')
     .order('sort_order', { ascending: true });
 
-  const { data: guestEvents } = await supabase
+  const answerResult = await supabase
     .from('guest_events')
     .select('guest_id, event_id, status');
+
+  // An unavailable database must never appear as a successful empty report.
+  if (householdResult.error || eventResult.error || answerResult.error) {
+    throw new Error('Unable to load RSVP reporting. Please try again.');
+  }
+  const households = householdResult.data ?? [];
+  const events = eventResult.data ?? [];
+  const guestEvents = answerResult.data ?? [];
 
   const allGuests = (households || []).flatMap((h) => h.guests || []);
 
@@ -233,9 +241,13 @@ export default async function AdminPage({ params }: AdminPageProps) {
         </CardHeader>
         <CardContent>
           <HouseholdList
-            households={(households || []).map((h) => ({
-              ...h,
-              guests: h.guests || [],
+            households={households.map((h) => ({
+              id: h.id, household_code: h.household_code, primary_contact_name: h.primary_contact_name,
+              primary_contact_email: h.primary_contact_email, invitation_type: h.invitation_type,
+              guests: (h.guests || []).map((g: { id: string; first_name: string; last_name: string; rsvp_status: string; meal_choice: string | null; dietary_restrictions: string | null }) => ({
+                id: g.id, first_name: g.first_name, last_name: g.last_name, rsvp_status: g.rsvp_status,
+                meal_choice: g.meal_choice, dietary_restrictions: g.dietary_restrictions,
+              })),
             }))}
             locale={locale}
             events={events || []}
