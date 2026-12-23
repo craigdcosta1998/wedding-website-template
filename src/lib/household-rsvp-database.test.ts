@@ -15,6 +15,22 @@ afterEach(async () => { await db.exec('ROLLBACK'); });
 afterAll(async () => { await db?.close(); });
 
 describe('household RSVP PostgreSQL contract', () => {
+  it('shares and expires atomic authentication buckets with restricted access', async () => {
+    const hash = 'a'.repeat(64);
+    await db.exec('SET LOCAL ROLE service_role');
+    for (let i = 0; i < 5; i++) {
+      const result = await db.query<{ allowed: boolean }>('SELECT consume_auth_rate_limit($1,$2) AS allowed', ['site-password', hash]);
+      expect(result.rows[0]?.allowed).toBe(true);
+    }
+    expect((await db.query<{ allowed: boolean }>('SELECT consume_auth_rate_limit($1,$2) AS allowed', ['site-password', hash])).rows[0]?.allowed).toBe(false);
+    expect((await db.query<{ allowed: boolean }>('SELECT consume_auth_rate_limit($1,$2) AS allowed', ['household', hash])).rows[0]?.allowed).toBe(true);
+    await db.exec("UPDATE auth_rate_limits SET expires_at=now()-interval '1 second' WHERE scope='site-password'");
+    expect((await db.query<{ allowed: boolean }>('SELECT consume_auth_rate_limit($1,$2) AS allowed', ['site-password', hash])).rows[0]?.allowed).toBe(true);
+    await db.exec('RESET ROLE');
+    const permissions = await db.query<{ allowed: boolean }>(`SELECT has_function_privilege('anon','consume_auth_rate_limit(text,text)','EXECUTE') AS allowed
+      UNION ALL SELECT has_function_privilege('authenticated','consume_auth_rate_limit(text,text)','EXECUTE')`);
+    expect(permissions.rows.every(row => !row.allowed)).toBe(true);
+  });
   it('persists independent attendance and dietary notes, then updates without duplicates', async () => {
     await db.exec('SET LOCAL ROLE service_role');
     expect((await save()).rows).toEqual([{ saved: true }]);

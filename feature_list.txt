@@ -28,7 +28,7 @@
 27. [x] Use available local event photos as faint backdrops behind dates, titles, and locations; keep View Details and expanded content below the photo area. Set all expanded copy and timing text in an upright, more legible serif. Manual contrast, crop, and responsive review is pending. See DESIGN_DECISIONS.md.
 28. [x] Add the supplied Florence and villa photos as local-only Break and Wedding Day backdrops. Replace Wedding Day detail headings with the requested vertical schedule, add the full basilica name, and create a colorful confetti explosion with a flying cork and champagne spray. Desktop laptop backdrop framing now uses per-photo focal positions while preserving mobile crops; the updated view awaits Craig's manual visual review. See DESIGN_DECISIONS.md.
 29. [ ] Add the real Roce and Wedding Day lookbook URLs when Craig supplies them; current controls are non-navigating placeholders. See BACKLOG.md.
-30. [x] Harden household RSVP persistence and admin reporting. Verify migrations, rollback, permissions and repeat submissions with isolated PostgreSQL and browser E2E. Hosted Supabase setup and real invitation records remain pending.
+30. [x] Harden household RSVP persistence and admin reporting. Verify migrations, rollback, permissions and repeat submissions with isolated PostgreSQL and browser E2E. Both hosted Supabase projects now have migrations and event links. Real invitations and hosted browser verification remain pending.
 
 Current priority as of November 23, 2026: Home/landing page, The Celebrations, then household RSVP. Our Story, Florence, Travel, and Stay are lower priorities. DESIGN.md defines the visual system and sequential implementation/review process.
 
@@ -39,3 +39,5 @@ Nice-to-have ideas — no home yet
 Open decisions and optional ideas are also tracked in BACKLOG.md inside the Git repository. Household invitation codes are approved; completion target is a verified local site with pending content.
 
 - [ ] Find a suitable future placement for "Ci vediamo in Italia." Keep it off the current homepage hero.
+
+31. [x] Configure separate Supabase projects, explicit event links, Vercel environment secrets, protected deployment settings and encrypted local application exports. Hosted browser verification, production admin, off-site backups and launch approval remain open. See INFRASTRUCTURE.md.

@@ -1,16 +1,16 @@
 // ABOUTME: API route for password verification — sets site_access cookie via Set-Cookie header
 import { NextRequest, NextResponse } from 'next/server';
 import { generatePasswordToken } from '@/lib/password';
-import { checkRateLimit } from '@/lib/rate-limit';
+import { checkAuthRateLimit } from '@/lib/rate-limit';
 
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 30; // 30 days
-const PASSWORD_RATE_LIMIT = { maxAttempts: 5, windowMs: 15 * 60 * 1000 }; // 5 attempts per 15 minutes
 
 export async function POST(request: NextRequest) {
-  const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
-  const rateCheck = checkRateLimit(`password:${ip}`, PASSWORD_RATE_LIMIT);
-
-  if (!rateCheck.allowed) {
+  const rateCheck = await checkAuthRateLimit('site-password', request.headers);
+  if (rateCheck === 'unavailable') return NextResponse.json(
+    { success: false, error: 'Sign-in is temporarily unavailable. Please try again later.' }, { status: 503 }
+  );
+  if (rateCheck === 'limited') {
     return NextResponse.json(
       { success: false, error: 'Too many attempts. Please try again later.' },
       { status: 429 }

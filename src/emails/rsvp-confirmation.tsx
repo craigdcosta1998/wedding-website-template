@@ -1,4 +1,4 @@
-// ABOUTME: Bilingual RSVP confirmation email template using React Email
+// ABOUTME: RSVP confirmation email template with inline email styles
 import {
   Body,
   Container,
@@ -9,7 +9,7 @@ import {
   Preview,
   Section,
   Text,
-} from '@react-email/components';
+} from './email-elements';
 import { WEDDING_CONFIG } from '@/config/wedding';
 
 interface Guest {
@@ -36,10 +36,10 @@ export function RsvpConfirmationEmail({
   const declinedGuests = guests.filter((g) => g.status === 'declined');
 
   return (
-    <Html>
+    <Html lang={locale}>
       <Head />
-      <Preview>{t.preview}</Preview>
       <Body style={main}>
+        <Preview>{t.preview}</Preview>
         <Container style={container}>
           <Heading style={heading}>{WEDDING_CONFIG.coupleNames}</Heading>
           <Text style={subheading}>{t.date}</Text>

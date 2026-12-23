@@ -1,0 +1,10 @@
+# Keep private local assets and credentials out of CLI uploads.
+.git/
+.env*
+.codex/
+.hero-experiments/
+pictures_to_use/
+review/
+codex_homepage_handoff/
+node_modules/
+.next/

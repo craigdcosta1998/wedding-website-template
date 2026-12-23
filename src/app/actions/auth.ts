@@ -4,7 +4,7 @@
 import { headers } from 'next/headers';
 import { createServiceClient } from '@/lib/supabase/server';
 import { setSession, clearSession } from '@/lib/session';
-import { checkRateLimit } from '@/lib/rate-limit';
+import { checkAuthRateLimit } from '@/lib/rate-limit';
 import { hasHouseholdAccessConfig, hasSiteAccess } from '@/lib/household-access';
 import { CELEBRATIONS } from '@/config/celebrations';
 
@@ -14,17 +14,15 @@ export interface AuthResult {
 }
 
 const HOUSEHOLD_CODE_PATTERN = /^[A-Z0-9]{6}$/;
-const AUTH_RATE_LIMIT = { maxAttempts: 10, windowMs: 15 * 60 * 1000 }; // 10 attempts per 15 minutes
 
 export async function authenticateWithCode(code: string): Promise<AuthResult> {
   if (!hasHouseholdAccessConfig() || !await hasSiteAccess()) {
     return { success: false, error: 'Invitations are not available yet. Please check back soon.' };
   }
   const headerStore = await headers();
-  const ip = headerStore.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
-  const rateCheck = checkRateLimit(`auth:${ip}`, AUTH_RATE_LIMIT);
-
-  if (!rateCheck.allowed) {
+  const rateCheck = await checkAuthRateLimit('household', headerStore);
+  if (rateCheck === 'unavailable') return { success: false, error: 'Invitations are not available yet. Please check back soon.' };
+  if (rateCheck === 'limited') {
     return { success: false, error: 'Too many attempts. Please try again later.' };
   }
 

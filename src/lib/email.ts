@@ -1,5 +1,6 @@
 // ABOUTME: Email utility for sending RSVP confirmations via Resend
 import { Resend } from 'resend';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { RsvpConfirmationEmail } from '@/emails/rsvp-confirmation';
 import { WEDDING_CONFIG } from '@/config/wedding';
 
@@ -42,7 +43,7 @@ export async function sendRsvpConfirmation({
       from: `${WEDDING_CONFIG.coupleNames} <${fromEmail}>`,
       to: [to],
       subject,
-      react: RsvpConfirmationEmail({ householdName, guests, locale }),
+      html: '<!doctype html>' + renderToStaticMarkup(RsvpConfirmationEmail({ householdName, guests, locale })),
     });
 
     if (error) {

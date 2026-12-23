@@ -1,0 +1,9 @@
+# ABOUTME: Local Supabase configuration; match db.major_version to the hosted project before linking.
+project_id = "talia-craig-wedding"
+
+[db]
+major_version = 17
+
+[db.seed]
+# Legacy sample credentials must never be loaded automatically.
+enabled = false

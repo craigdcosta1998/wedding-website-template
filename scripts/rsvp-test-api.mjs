@@ -45,6 +45,13 @@ export async function startRsvpTestApi(db) {
         return send(200, adminUser);
       }
       const path = url.pathname.replace('/rest/v1/', '');
+      if (req.method === 'POST' && path === 'rpc/consume_auth_rate_limit') {
+        let body = '';
+        for await (const chunk of req) body += chunk;
+        const data = JSON.parse(body);
+        const result = await db.query('SELECT public.consume_auth_rate_limit($1,$2) AS allowed', [data.p_scope, data.p_key_hash]);
+        return send(200, result.rows[0].allowed);
+      }
       if (req.method === 'POST' && path === 'rpc/save_household_rsvp') {
         let body = '';
         for await (const chunk of req) { body += chunk; if (body.length > 100_000) return send(413, {}); }
