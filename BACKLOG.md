@@ -47,3 +47,5 @@ Current development focus (November 23, 2026): the design-led MVP order is Homep
 | September 15, 2027 | Pool party | Villa Mangiacane | Invitation list pending |
 
 Dates and venues were supplied by Craig on November 13, 2026. The September 13 welcome party at Serre Torrigiani was cancelled November 30, 2026 and is excluded from this current schedule. Roce/pool-party access is provisionally invitation-only until the guest lists are decided.
+
+- [x] **Excursions feedback:** The five-entry content and local trip media are implemented and reviewed. The filename mapping is in src/config/local-excursion-media.ts. Publishing personal media remains a separate decision.

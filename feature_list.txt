@@ -38,3 +38,5 @@ Nice-to-have ideas — no home yet
 Open decisions and optional ideas are also tracked in BACKLOG.md inside the Git repository. Household invitation codes are approved; completion target is a verified local site with pending content.
 
 - [ ] Find a suitable future placement for "Ci vediamo in Italia." Keep it off the current homepage hero.
+
+- [x] Excursions: implement five responsive Florence entries with Craig feedback, local trip photos, a David leaf overlay and a user-initiated sunset clip. Both final reviews approved. See DESIGN_DECISIONS.md.

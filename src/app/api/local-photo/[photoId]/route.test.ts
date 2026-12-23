@@ -1,9 +1,13 @@
 // ABOUTME: Prove the local photo route refuses production, remote, and unauthenticated requests
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import path from 'node:path';
 
 const mocks = vi.hoisted(() => ({ readFile: vi.fn(), hasSiteAccess: vi.fn() }));
 vi.mock('node:fs/promises', () => ({ default: { readFile: mocks.readFile }, readFile: mocks.readFile }));
 vi.mock('@/lib/household-access', () => ({ hasSiteAccess: mocks.hasSiteAccess }));
+vi.mock('@/lib/local-media-files', () => ({
+  resolveLocalMediaFile: async (filename: string) => ({ file: path.join(process.cwd(), 'pictures_to_use', filename), size: 1 }),
+}));
 
 import { GET } from './route';
 

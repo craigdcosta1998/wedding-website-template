@@ -302,3 +302,26 @@ Next review: supply the real couple photograph, verify its desktop/mobile crops 
 - The first technical final review caught a selector mismatch: the scoped `.page` width rule did not match the Events container. The container now includes both the shared `journal.page` class and the local `styles.page` class. Fresh desktop/tablet/mobile renders verified the wider container at 1339.3px / 692.6px / 337.3px respectively, with no horizontal overflow.
 - Final independent reviews: design `APPROVED` after fresh Chrome screenshots at desktop, 768×1024, and 390×844; technical `APPROVED` after reviewing the corrected container class and access/data paths. The final candidate is the uncommitted working tree on `feature/celebrations-page`, based on `013f55de1923146cf3fc4844803e3f4b5ce83395`.
 - Checks on the final candidate: 266 tests across 18 files passed; scoped lint, explicit TypeScript, production build, and `git diff --check` passed. The build retains the existing middleware-convention deprecation warning. Google Maps place-name links were not opened; exact addresses and timings remain pending.
+
+## Excursions first pass — 2026-12-17
+
+- Added /en/excursions and shared navigation with five Florence suggestions: the Duomo complex, Uffizi, Boboli Gardens, Oltrarno and Piazzale Michelangelo. Copy is a first pass for Craig’s feedback. Links point to official monument, museum or Tuscany tourism information.
+- The page uses the editorial title, warm ivory and oxblood palette, numbered rows and wavy separators from the Celebrations direction. Original decorative line illustrations provide a first-pass visual for each entry. No personal photographs or external image assets were added.
+- Chrome review covered 1440×1000, 768×1024 and 390×844 using a locally scaled viewport canvas. Mobile navigation and Escape focus return were checked. Design and technical final reviews both approved the feature/excursions-page working-tree candidate based on ddf5374. Design review did not independently exercise keyboard interactions or inspect every scrolled row.
+- Lint, 282 tests, production build, explicit TypeScript and git diff --check passed. The existing middleware convention warning remains. RSVP and backend files were untouched.
+### Excursions introduction follow-up
+
+- Removed the Florence, Italy subtitle and applied Craig’s supplied introduction verbatim. Adjusted the heading-to-introduction spacing.
+- Design and technical reviews approved the change. Desktop, tablet and mobile captures confirmed clean wrapping. Lint, 282 tests, TypeScript, build and diff checks passed.
+- The page still uses illustrations. Trip photographs remain to be selected and added locally before the introduction’s photo reference matches the visuals.
+
+## Excursions trip media and copy - 2026-12-17
+
+- Applied the annotated feedback to the introduction and all five entries. Museums features the Accademia David with a small leaf overlay. Food features La Buchetta and two trip photos. The Duomo, Oltrarno and Piazzale entries use the requested photos. The sunset video is user-initiated and plays seconds 3-10.
+- Stable media IDs in src/config/local-excursion-media.ts map to the existing filenames under pictures_to_use. After merging, local development resolves them automatically from the repository root. An isolated worktree can set WEDDING_LOCAL_PHOTO_ROOT to the absolute pictures_to_use directory. Keep these ignored files outside Git and public/.
+- Media routes are development-only and restricted to authenticated loopback, same-origin requests. Production retains labelled placeholders until publication is separately authorized.
+- Final design and technical reviews approved. Desktop, tablet and mobile renders were inspected, including supplemental desktop captures for lazy-loaded images. Browser playback reached ready state 4 and stopped at the end of the clip. Lint, TypeScript, 289 tests, production build and git diff --check passed. The existing middleware convention warning remains.
+## Excursions layout and copy follow-up - 2026-12-22
+
+- Removed category overlines, renamed Neighbourhood walks, and applied the food and sunset copy feedback. Food now includes the local pasta-making photo and links to Chefactory and Alfredo classes. David has a single muted-green leaf. The sunset still remains visible when the user opens the clip.
+- Design and technical final reviews approved. Desktop, tablet and mobile captures were reviewed. Lint, TypeScript, 289 tests, production build and git diff --check passed. Personal media remains local and ignored.

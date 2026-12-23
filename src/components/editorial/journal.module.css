@@ -146,3 +146,6 @@
   .cover .movingAnnouncement, .cover .movingLocation { display: none; }
   .cover .announcementLanding > span, .cover .coverCaption > .locationText { opacity: 1; }
 }
+
+/* Readable navigation labels on the Excursions guide. */
+.excursionsHeader .desktopNav a, .excursionsHeader .mobileNav a { font-family: Arial, sans-serif; font-size: 14px; font-weight: 500; letter-spacing: .09em; }

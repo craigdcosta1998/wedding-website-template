@@ -10,7 +10,7 @@ export function Footer() {
   const t = useTranslations('footer');
   const pathname = usePathname();
 
-  if (pathname === '/events') return null;
+  if (pathname === '/events' || pathname === '/excursions') return null;
   if (pathname === '/' || pathname === '/our-story' || pathname === '/hotels' || pathname === '/gift' || pathname === '/rsvp') return <EditorialFooter home={pathname === '/'} />;
 
   return (

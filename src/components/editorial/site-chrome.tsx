@@ -14,6 +14,7 @@ export function EditorialHeader() {
   const menuButton = useRef<HTMLButtonElement>(null);
   const nav = [
     { href: '/events', label: t('celebrations') },
+    { href: '/excursions', label: t('excursions') },
     { href: '/hotels', label: t('stay') },
     { href: '/our-story', label: t('story') },
     { href: '/gift', label: t('gifts') },
@@ -33,7 +34,7 @@ export function EditorialHeader() {
   }, [open]);
 
   return (
-    <header className={`${styles.journal} ${styles.header} ${pathname === '/' ? styles.homeHeader : pathname === '/events' ? styles.eventsHeader : ''}`}>
+    <header className={`${styles.journal} ${styles.header} ${pathname === '/' ? styles.homeHeader : pathname === '/events' ? styles.eventsHeader : pathname === '/excursions' ? styles.excursionsHeader : ''}`}>
       <a href="#main-content" className={styles.skipLink}>{t('skip')}</a>
       <div className={styles.headerInner}>
         <Link href="/" className={styles.monogram} aria-label={`${WEDDING_CONFIG.coupleNames} — ${t('home')}`} onClick={() => setOpen(false)}>
