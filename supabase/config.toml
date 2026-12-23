@@ -7,3 +7,6 @@ major_version = 17
 [db.seed]
 # Legacy sample credentials must never be loaded automatically.
 enabled = false
+
+[auth]
+additional_redirect_urls = ["https://talia-craig-wedding-4fexgcb72-craigdcosta1998s-projects.vercel.app/en/accept-admin-invite"]

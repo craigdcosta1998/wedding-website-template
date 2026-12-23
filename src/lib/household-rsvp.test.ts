@@ -74,10 +74,9 @@ describe('saved attendance and fictional preview', () => {
     mocks.from.mockReturnValue(query);
     expect(await getHouseholdRsvpData()).toBeNull();
   });
-  it('refuses fictional preview in production and supports independent synthetic grants only in development', () => {
-    vi.stubEnv('NODE_ENV', 'production'); expect(getHouseholdPreview('both')).toBeNull();
+  it('refuses fictional preview in production and shows all events in development', () => {
+    vi.stubEnv('NODE_ENV', 'production'); expect(getHouseholdPreview()).toBeNull();
     vi.stubEnv('NODE_ENV', 'development');
-    expect(getHouseholdPreview('roce')?.events.map(e => e.id)).toEqual(['example-roce','example-wedding']);
-    expect(getHouseholdPreview('pool')?.events.map(e => e.id)).toEqual(['example-wedding','example-pool-party']);
+    expect(getHouseholdPreview()?.events.map(e => e.id)).toEqual(['example-roce','example-wedding','example-pool-party']);
   });
 });

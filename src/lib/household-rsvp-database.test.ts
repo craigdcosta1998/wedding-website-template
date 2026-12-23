@@ -46,8 +46,10 @@ describe('household RSVP PostgreSQL contract', () => {
     expect(answers.rows).toEqual([
       { guest_id: ids.alex, event_id: ids.roce, status: 'declined' },
       { guest_id: ids.alex, event_id: ids.wedding, status: 'declined' },
+      { guest_id: ids.alex, event_id: ids.pool, status: 'declined' },
       { guest_id: ids.sam, event_id: ids.roce, status: 'declined' },
       { guest_id: ids.sam, event_id: ids.wedding, status: 'accepted' },
+      { guest_id: ids.sam, event_id: ids.pool, status: 'accepted' },
     ]);
   });
 
@@ -70,10 +72,13 @@ describe('household RSVP PostgreSQL contract', () => {
     expect((await db.query('SELECT DISTINCT rsvp_status FROM guests')).rows).toEqual([{ rsvp_status: 'pending' }]);
   });
 
-  it('rejects incomplete catalogue and revoked grants', async () => {
+  it('ignores legacy grants and rejects a stale two-event form or incomplete catalogue', async () => {
     await db.exec(`DELETE FROM household_event_invitations WHERE household_id='${ids.household}'`);
+    expect((await save()).rows).toEqual([{ saved: true }]);
+    const stale = exampleReply();
+    stale.forEach(person => person.answers.pop());
     await db.exec('SAVEPOINT attempt');
-    await expect(save()).rejects.toThrow('Incomplete reply');
+    await expect(save(stale)).rejects.toThrow('Incomplete reply');
     await db.exec('ROLLBACK TO SAVEPOINT attempt');
     await db.exec("DELETE FROM celebration_event_links WHERE celebration_key='pool-party'");
     await expect(save()).rejects.toThrow('Celebrations unavailable');

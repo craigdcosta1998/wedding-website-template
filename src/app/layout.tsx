@@ -1,7 +1,7 @@
 // ABOUTME: Root layout that provides base HTML structure and global styles
 import type { Metadata } from 'next';
 import { Petit_Formal_Script } from 'next/font/google';
-import { Analytics } from '@vercel/analytics/next';
+import { PrivateAwareAnalytics } from '@/components/layout/private-aware-analytics';
 import { WEDDING_CONFIG } from '@/config/wedding';
 import './globals.css';
 
@@ -39,7 +39,7 @@ export default function RootLayout({
         className={`${petitFormalScript.variable} antialiased min-h-screen`}
       >
         {children}
-        <Analytics />
+        <PrivateAwareAnalytics />
       </body>
     </html>
   );

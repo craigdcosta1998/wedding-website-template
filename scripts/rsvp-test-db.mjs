@@ -36,7 +36,7 @@ export async function createRsvpTestDatabase() {
         ('${ids.wedding}','Wedding','Wedding','2027-09-14','Fixture','Fixture'),
         ('${ids.pool}','Pool','Pool','2027-09-15','Fixture','Fixture');
       INSERT INTO celebration_event_links VALUES ('roce','${ids.roce}'),('wedding','${ids.wedding}'),('pool-party','${ids.pool}');
-      INSERT INTO household_event_invitations VALUES ('${ids.household}','${ids.roce}'),('${ids.other}','${ids.pool}');
+      INSERT INTO household_event_invitations VALUES ('${ids.other}','${ids.pool}');
     `);
     return db;
   } catch (error) {
@@ -48,10 +48,10 @@ export async function createRsvpTestDatabase() {
 export function exampleReply() {
   return [
     { id: ids.alex, dietaryRequirements: '  Peanut allergy  ', answers: [
-      { eventId: ids.roce, status: 'accepted' }, { eventId: ids.wedding, status: 'declined' },
+      { eventId: ids.roce, status: 'accepted' }, { eventId: ids.wedding, status: 'declined' }, { eventId: ids.pool, status: 'declined' },
     ] },
     { id: ids.sam, dietaryRequirements: 'Vegetarian', answers: [
-      { eventId: ids.roce, status: 'declined' }, { eventId: ids.wedding, status: 'accepted' },
+      { eventId: ids.roce, status: 'declined' }, { eventId: ids.wedding, status: 'accepted' }, { eventId: ids.pool, status: 'accepted' },
     ] },
   ];
 }

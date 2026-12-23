@@ -13,6 +13,7 @@ function stripLocale(pathname: string): string {
 export function shouldCheckPassword(pathname: string): boolean {
   const path = stripLocale(pathname);
   if (path === '/password' || path.startsWith('/password/')) return false;
+  if (path === '/accept-admin-invite') return false;
   if (path === '/admin' || path.startsWith('/admin/') || path.startsWith('/admin')) return false;
   return true;
 }

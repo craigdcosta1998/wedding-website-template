@@ -1,22 +1,14 @@
-// ABOUTME: Server-only planning/guest schedule selection and verified household invitation filtering
+// ABOUTME: Shared public schedule with database details available to verified households
 import 'server-only';
 import { CELEBRATIONS } from '@/config/celebrations';
 import { createServiceClient, hasSupabaseServiceConfig } from '@/lib/supabase/server';
-import type { CelebrationDetails, CelebrationKey } from '@/types/celebrations';
+import type { CelebrationDetails } from '@/types/celebrations';
 import { getVerifiedHousehold } from '@/lib/household-access';
 
-export function selectInvitedCelebrations(invitedKeys: readonly CelebrationKey[]) {
-  const invited = new Set(invitedKeys);
-  return CELEBRATIONS.filter(event => event.audience === 'all-guests' || invited.has(event.key));
-}
-
-export async function getCelebrationsPageData(previewRequested: boolean, guestPreviewRequested = false) {
+export async function getCelebrationsPageData(previewRequested: boolean) {
   const isPlanningPreview = process.env.NODE_ENV === 'development' && previewRequested;
-  const isGuestPreview = process.env.NODE_ENV === 'development' && guestPreviewRequested;
-  const household = isPlanningPreview || isGuestPreview ? null : await getVerifiedHousehold();
-  const celebrations = isPlanningPreview
-    ? CELEBRATIONS
-    : isGuestPreview ? selectInvitedCelebrations([]) : household?.celebrations ?? selectInvitedCelebrations([]);
+  const household = isPlanningPreview ? null : await getVerifiedHousehold();
+  const celebrations = household?.celebrations ?? CELEBRATIONS;
   let details: CelebrationDetails[] = [];
   // Link existing records once detailed plans are ready; never infer a match by name.
   const eventIds = celebrations.flatMap(event => event.databaseEventId ? [event.databaseEventId] : []);

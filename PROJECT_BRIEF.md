@@ -118,9 +118,9 @@ The homepage is primarily an entrance into the rest of the website, not a page c
 
 The celebrations run September 12–15, 2027 and consist of three current events:
 
-1. September 12 — The Roce at Villa Mangiacane; selective guest list pending.
+1. September 12 — The Roce at Villa Mangiacane.
 2. September 14 — Wedding at Villa Corsini.
-3. September 15 — Pool party at Villa Mangiacane; selective guest list pending.
+3. September 15 — Pool party at Villa Mangiacane.
 
 The previously planned September 13 welcome party at Serre Torrigiani was cancelled on November 30, 2026 and is not part of the current schedule.
 
@@ -128,7 +128,7 @@ The Celebrations page shows September 13 as a display-only “Break” with the 
 
 These are the user-supplied current venue plans, not a statement that bookings or logistics are final. Times, dress codes, addresses, transport, and other details remain pending.
 
-Use a responsive editorial programme on /events, with date margins, large serif event names, venue typography, fine rules, and only the permitted entries in both the schedule and its navigation. The Roce and pool party are provisionally invitation-only and independently grantable. Craig chose household invitation codes on November 22, 2026: one code identifies an existing household, with independent RSVP and dietary responses for every named member. Server-side household sessions and event-grant filtering are implemented; real credentials, selective guest lists, event-to-database links, and live Supabase verification remain pending. Do not create or issue real credentials or infer selective guest lists. Without a verified household, show only all-guest events. During local development, /en/events defaults to the full planning view; /en/events?preview=guest shows the unverified guest view. Production ignores planning-preview parameters and retains household invitation filtering. Preserve existing database/RSVP/admin functions; link existing database event IDs explicitly for additional confirmed event details when ready.
+Use a responsive editorial programme on /events, with date margins, large serif event names, venue typography and fine rules. Craig confirmed that every household is invited to all three celebrations. One code identifies the household; each named person answers each celebration and provides their own dietary requirements. No event grants are needed. The September 13 Break is display-only. Keep private database details restricted to verified households and preserve RSVP/admin functionality. Local planning previews use fictional data only.
 
 Open decisions and optional ideas belong in [BACKLOG.md](BACKLOG.md). Future project-status reviews should reconcile that file and feature_list.txt with the current code and verification notes.
 

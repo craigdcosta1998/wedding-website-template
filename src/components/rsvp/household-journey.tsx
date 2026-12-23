@@ -62,7 +62,7 @@ export function HouseholdJourney({ initialData, previewData, ready }: {
       <div className={styles.codeRow}><input id="invitation-code" name="invitation-code" value={code} onChange={e => setCode(e.target.value)}
         autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={6} required aria-describedby={error ? 'invitation-error' : 'code-hint'} />
         <button className={styles.button} type="submit" disabled={busy}>{busy ? 'Opening invitation…' : 'Open invitation'}</button></div>
-      <p className={styles.note} id="code-hint">Your six-character code will be included with your invitation.</p>
+      <p className={styles.note} id="code-hint">Email <a href="mailto:craigandtalia2027@gmail.com">craigandtalia2027@gmail.com</a> if you don&apos;t have an invitation code.</p>
     </form> : <div className={styles.entry}>
       <p role="status">RSVP details are being finalised. Please check back soon.</p>
       <p>One household code will let you reply separately for each person on your invitation.</p>
@@ -74,6 +74,7 @@ export function HouseholdJourney({ initialData, previewData, ready }: {
 
 export function HouseholdReplyForm({ data, preview }: { data: HouseholdRsvpData; preview: boolean }) {
   const [reply, setReply] = useState<HouseholdReply>(() => structuredClone(data.reply));
+  const [savedReply, setSavedReply] = useState<HouseholdReply | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState(false);
@@ -92,7 +93,13 @@ export function HouseholdReplyForm({ data, preview }: { data: HouseholdRsvpData;
     try {
       // Fictional preview never invokes a server mutation or creates an authenticated session.
       const result = preview ? { success: true } : await submitHouseholdRsvp(validation.data);
-      if (result.success) { setDone(true); requestAnimationFrame(() => successRef.current?.focus()); }
+      if (result.success) {
+        // Match the database rule that clears dietary notes for guests declining every event.
+        setSavedReply({ guests: validation.data.guests.map(guest => ({ ...guest,
+          dietaryRequirements: guest.answers.some(answer => answer.status === 'accepted') ? guest.dietaryRequirements : '',
+        })) });
+        setDone(true); requestAnimationFrame(() => successRef.current?.focus());
+      }
       else { setError(result.error ?? 'Your responses could not be saved.'); requestAnimationFrame(() => errorRef.current?.focus()); }
     } catch { setError('Your responses could not be saved. Your choices are still here. Please try again.'); }
     finally { setBusy(false); }
@@ -100,11 +107,16 @@ export function HouseholdReplyForm({ data, preview }: { data: HouseholdRsvpData;
   if (done) return <section className={styles.success} aria-live="polite">
     <h2 ref={successRef} tabIndex={-1}>{preview ? 'Preview complete.' : 'Thank you for replying.'}</h2>
     <p>{preview ? 'Nothing was submitted or emailed. These are fictional responses.' : 'Your household’s responses have been saved. You can return with the same invitation code to update them.'}</p>
-    {data.members.map(member => <div className={styles.summary} key={member.id}><h3>{member.name}</h3><ul>
-      {reply.guests.find(g => g.id === member.id)?.answers.map(answer => <li key={answer.eventId}>
+    {data.members.map(member => {
+      const guest = savedReply?.guests.find(g => g.id === member.id);
+      return <div className={styles.summary} key={member.id}><h3>{member.name}</h3><ul>
+      {guest?.answers.map(answer => <li key={answer.eventId}>
         {data.events.find(e => e.id === answer.eventId)?.name_en}: {answer.status === 'accepted' ? 'Attending' : 'Unable to attend'}
       </li>)}
-    </ul></div>)}
+    </ul><p className={styles.summaryDiet}><strong>Dietary requirements</strong><br />
+      {guest?.dietaryRequirements || (guest?.answers.some(answer => answer.status === 'accepted') ? 'None provided' : 'None recorded (not attending)')}
+    </p></div>;
+    })}
     <button className={styles.button} type="button" onClick={() => setDone(false)}>{preview ? 'Edit preview responses' : 'Edit responses'}</button>
   </section>;
   return <form onSubmit={submit} noValidate aria-busy={busy} className={styles.reply}>

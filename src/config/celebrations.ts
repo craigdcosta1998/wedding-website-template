@@ -1,11 +1,11 @@
-// ABOUTME: User-supplied plans; private celebrations never enter a client-side event catalogue
+// ABOUTME: User-supplied celebrations shared by all guests
 import 'server-only';
 import type { Celebration, CelebrationInterlude } from '@/types/celebrations';
 
 export const CELEBRATIONS: readonly Celebration[] = [
   {
     key: 'roce', day: 1, date: '2027-09-12', title: 'The Roce', displayTitle: 'Roce', venue: 'Villa Mangiacane', venueKind: 'villa',
-    localPhotoPreviewId: 'celebration-villa-mangiacane', audience: 'invitation-only',
+    localPhotoPreviewId: 'celebration-villa-mangiacane',
     displayVenues: [{
       name: 'Villa Mangiacane', kind: 'villa', details: {
         description: 'Catholic tradition, Indian roots, Dubai upbringing, but set in Florence!',
@@ -28,11 +28,10 @@ export const CELEBRATIONS: readonly Celebration[] = [
         lookbookPending: true,
       } },
     ],
-    audience: 'all-guests',
   },
   {
     key: 'pool-party', day: 4, date: '2027-09-15', title: 'The pool party', displayTitle: 'Pool Party', venue: 'Villa Mangiacane', venueKind: 'villa',
-    localPhotoPreviewId: 'celebration-pool-party', audience: 'invitation-only',
+    localPhotoPreviewId: 'celebration-pool-party',
     displayVenues: [{
       name: 'Villa Mangiacane', kind: 'villa', details: {
         description: 'Work off your hangover or take the hair of the dog — no wrong choice! We want a chance to spend a relaxed day and debrief on the previous night with everyone.',

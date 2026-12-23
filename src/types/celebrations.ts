@@ -42,7 +42,6 @@ export interface Celebration {
   venueKind?: CelebrationVenueKind;
   displayVenues?: readonly CelebrationVenue[];
   localPhotoPreviewId?: string;
-  audience: 'all-guests' | 'invitation-only';
   databaseEventId?: string;
 }
 

@@ -13,7 +13,7 @@
 13. [ ] Select the final homepage portrait and decide separately whether it may be published. Until then production shows the labelled placeholder; verify face clearance on desktop and mobile after selection.
 13. [x] Center the homepage portrait and remove the introductory paragraph and Italian sign-off; retain the rest of the cover composition.
 14. [x] Build the editorial celebrations programme for September 12–15 with the supplied venues and a local planning preview of all four days.
-15. [x] Implement one household code with independent event and dietary responses for each named person. Server-side household sessions/grants, per-person RSVP, and a transaction-backed save path are implemented. Selective guest lists, real codes, database links, and live integration remain pending; see BACKLOG.md.
+15. [x] Implement one household code with independent event and dietary responses for each named person. Server-side household sessions/grants, per-person RSVP, and a transaction-backed save path are implemented. All three celebrations are shared; real household codes remain pending; see BACKLOG.md.
 16. [x] Add BACKLOG.md in the repository and link it from AGENTS.md and README.md for future project-status reviews.
 17. [x] Set up separate design and technical reviewer agents for preflight before substantive changes and final review after every significant website change, including local/uncommitted work regardless of deployment. Complete both reviews before marking the change complete or starting unrelated significant work. See REVIEW_WORKFLOW.md; this is a local workflow, not remote deployment enforcement.
 18. [ ] Finish RSVP launch readiness: configure explicit public event IDs, execute and verify database migrations and live service integration, complete current visual/keyboard review, and verify transaction/retry behavior against Supabase. See BACKLOG.md and DESIGN_DECISIONS.md.
@@ -41,3 +41,5 @@ Open decisions and optional ideas are also tracked in BACKLOG.md inside the Git 
 - [ ] Find a suitable future placement for "Ci vediamo in Italia." Keep it off the current homepage hero.
 
 31. [x] Configure separate Supabase projects, explicit event links, Vercel environment secrets, protected deployment settings and encrypted local application exports. Hosted browser verification, production admin, off-site backups and launch approval remain open. See INFRASTRUCTURE.md.
+
+32. [x] Share all three celebrations with every household. Preserve independent attendance and dietary answers for each named person; legacy event grants no longer control access.

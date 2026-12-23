@@ -4,13 +4,13 @@
 
 Use a separate Supabase staging project for synthetic RSVP testing and a production project for real invitations. Keep Vercel Preview variables pointed at staging and Production variables pointed at production. Protect preview deployments in Vercel. The repository's `main` is the original template. Release integration into it requires Craig's explicit authorization.
 
-The free Supabase projects are in Ireland. Both have migrations 00001–00012 and the three approved celebration links. No real household invitations have been issued. Event timestamps are date-only midnight UTC placeholders and addresses remain unconfirmed. Update logistics before using the database as a schedule source. The linked CLI project is production, so always inspect the target and dry-run migrations.
+The free Supabase projects are in Ireland. Both have migrations 00001–00012, the all-households celebrations migration, and the three approved celebration links. No real household invitations have been issued. Event timestamps are date-only midnight UTC placeholders and addresses remain unconfirmed. Update logistics before using the database as a schedule source. The linked CLI project is production, so always inspect the target and dry-run migrations.
 
 ## Database setup
 
 1. Create or identify the intended Supabase project. Record its region and reference securely. Match `db.major_version` in `supabase/config.toml` to the hosted PostgreSQL major version.
 2. Authenticate the Supabase CLI and link the intended project with `supabase link --project-ref <ref>`. Inspect `supabase migration list` and `supabase db push --dry-run` before `supabase db push`. Back up an existing database first. Never use `--include-seed` on a hosted project. The legacy seed contains development invitation codes.
-3. In staging, create synthetic households, named guests, the three current events and explicit `celebration_event_links`. Add independent `household_event_invitations` grants for Roce and pool party as appropriate. The wedding is shared. Do not infer grants from attendance.
+3. In staging, create synthetic households, named guests, the three current events and explicit `celebration_event_links`. Every household receives all three celebrations without event grants. Existing `household_event_invitations` records are retained for history.
 4. Create an admin Auth user and set its UUID in `ADMIN_USER_IDS`. Disable open admin registration if it is unnecessary. Verify anonymous and authenticated public API roles cannot read private tables or execute the service-only RPCs.
 5. Verify RSVP save, reload, update, revocation, dietary capture and admin CSV with synthetic data. Run the database and browser tests before production migration. Real invitees and codes require a separate decision.
 

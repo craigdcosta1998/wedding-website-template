@@ -1,4 +1,4 @@
-// ABOUTME: Editorial programme defaults to all celebrations locally and uses invitation filtering for guest views
+// ABOUTME: Editorial programme shared by all guests.
 export const dynamic = 'force-dynamic';
 
 import { ArrowUpRight } from 'lucide-react';
@@ -23,15 +23,13 @@ export default async function EventsPage({ params, searchParams }: EventsPagePro
   const query = await searchParams;
   const preview = query?.preview;
   const planningPreviewRequested = preview === 'planning' || (preview === undefined && process.env.NODE_ENV === 'development');
-  const guestPreviewRequested = preview === 'guest';
-  const { celebrations, details, isPlanningPreview } = await getCelebrationsPageData(planningPreviewRequested, guestPreviewRequested);
+  const { celebrations, details, isPlanningPreview } = await getCelebrationsPageData(planningPreviewRequested);
 
   return (
     <div className={`${journal.journal} ${styles.celebrations}`}>
       <div className={`${journal.page} ${styles.page}`}>
         {isPlanningPreview && <aside className={styles.preview} aria-label="Planning preview">
           <p>Planning preview · All celebrations</p>
-          <Link href="/events?preview=guest">View guest page</Link>
         </aside>}
         <section className={styles.hero} aria-labelledby="celebrations-heading">
           <h1 id="celebrations-heading" className={styles.title}>The <span>Celebrations</span></h1>

@@ -1,4 +1,4 @@
-// ABOUTME: RSVP must expose only linked public choices and refuse incomplete or unauthorised access
+// ABOUTME: Legacy open RSVP access fails closed unless every celebration is linked.
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { NextIntlClientProvider } from 'next-intl';
@@ -26,8 +26,7 @@ import RsvpPage from '@/app/[locale]/rsvp/page';
 import { OpenRsvpForm } from '@/components/rsvp/open-rsvp-form';
 
 function linkPublicEvents() {
-  CELEBRATIONS.find(event => event.key === 'wedding')!.databaseEventId = 'wedding-id';
-  CELEBRATIONS.find(event => event.key === 'roce')!.databaseEventId = 'private-id';
+  for (const event of CELEBRATIONS) event.databaseEventId = `${event.key}-id`;
 }
 
 beforeEach(() => {
@@ -50,25 +49,27 @@ describe('public RSVP access', () => {
   it('does not query until all public events have unique explicit links and service configuration', async () => {
     expect((await getOpenRsvpEvents()).available).toBe(false);
     CELEBRATIONS.find(event => event.key === 'wedding')!.databaseEventId = 'wedding-id';
-    expect((await getOpenRsvpEvents()).available).toBe(true);
+    expect((await getOpenRsvpEvents()).available).toBe(false);
     linkPublicEvents();
+    mocks.in.mockResolvedValue({ data: CELEBRATIONS.map(event => ({ id: event.databaseEventId })), error: null });
+    expect((await getOpenRsvpEvents()).available).toBe(true);
     mocks.configured.mockReturnValue(false);
     expect((await getOpenRsvpEvents()).available).toBe(false);
     expect(mocks.createServiceClient).toHaveBeenCalledTimes(1);
   });
 
-  it('queries only public IDs and uses approved dates, names and venues even if extra rows are returned', async () => {
+  it('queries all linked IDs and uses approved dates, names and venues', async () => {
     linkPublicEvents();
     mocks.in.mockResolvedValue({ data: [
-      { id: 'private-id', name_en: 'Private title' },
-      { id: 'wedding-id', name_en: 'Wrong year and name' },
+      ...CELEBRATIONS.map(event => ({ id: event.databaseEventId, name_en: 'Wrong name' })),
+      { id: 'extra-id', name_en: 'Unrelated title' },
     ], error: null });
     const result = await getOpenRsvpEvents();
     expect(mocks.select).toHaveBeenCalledWith('id');
-    expect(mocks.in).toHaveBeenCalledWith('id', ['wedding-id']);
-    expect(result).toEqual({ available: true, events: [
-      { id: 'wedding-id', name_en: 'The wedding', event_date: '2027-09-14', location_name: 'Villa Corsini' },
-    ] });
+    expect(mocks.in).toHaveBeenCalledWith('id', ['roce-id', 'wedding-id', 'pool-party-id']);
+    expect(result).toEqual({ available: true, events: CELEBRATIONS.map(event => ({
+      id: event.databaseEventId, name_en: event.title, event_date: event.date, location_name: event.venue,
+    })) });
   });
 
   it.each([
@@ -93,6 +94,7 @@ describe('public RSVP access', () => {
     mocks.cookie.mockReturnValue({ value: 'forged' });
     expect((await getOpenRsvpEvents()).available).toBe(false);
     expect(mocks.createServiceClient).not.toHaveBeenCalled();
+    mocks.in.mockResolvedValue({ data: CELEBRATIONS.map(event => ({ id: event.databaseEventId })), error: null });
     mocks.cookie.mockReturnValue({ value: await generatePasswordToken('test-password') });
     expect((await getOpenRsvpEvents()).available).toBe(true);
   });
@@ -107,6 +109,7 @@ describe('public RSVP access', () => {
 
   it('renders date-only public choices without invented midnight times', async () => {
     linkPublicEvents();
+    mocks.in.mockResolvedValue({ data: CELEBRATIONS.map(event => ({ id: event.databaseEventId })), error: null });
     const { events } = await getOpenRsvpEvents();
     const html = renderToStaticMarkup(<NextIntlClientProvider locale="en" messages={messages}>
       <OpenRsvpForm events={events} />
@@ -117,6 +120,6 @@ describe('public RSVP access', () => {
     expect(html).toContain('2027');
     expect(html).not.toContain('00:00');
     expect(html).not.toContain('12:00');
-    expect(html).not.toContain('Villa Mangiacane');
+    expect(html).toContain('Villa Mangiacane');
   });
 });

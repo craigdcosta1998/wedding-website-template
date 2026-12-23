@@ -1,7 +1,7 @@
 // ABOUTME: Fail-closed public RSVP catalogue shared by the page and submission action
 import 'server-only';
 import { cookies } from 'next/headers';
-import { selectInvitedCelebrations } from '@/lib/celebration-access';
+import { CELEBRATIONS } from '@/config/celebrations';
 import { verifyPasswordToken } from '@/lib/password';
 import { createServiceClient, hasSupabaseServiceConfig } from '@/lib/supabase/server';
 import type { RsvpEvent } from '@/types/rsvp';
@@ -14,8 +14,8 @@ export async function getOpenRsvpEvents(): Promise<{ available: boolean; events:
     if (!token || !(await verifyPasswordToken(token, sitePassword))) return unavailable;
   }
 
-  // Open RSVP never grants selective invitations or uses the planning preview.
-  const celebrations = selectInvitedCelebrations([]);
+  // Legacy open RSVP stays unavailable until explicit database IDs are configured.
+  const celebrations = CELEBRATIONS;
   const eventIds = celebrations.flatMap(event => event.databaseEventId ? [event.databaseEventId] : []);
   if (!celebrations.length || eventIds.length !== celebrations.length ||
       new Set(eventIds).size !== celebrations.length || !hasSupabaseServiceConfig()) {

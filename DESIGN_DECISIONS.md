@@ -307,3 +307,21 @@ Next review: supply the real couple photograph, verify its desktop/mobile crops 
 The `feature/rsvp-backend` candidate based on `ddf5374` preserves the guest layout and admin appearance. Design and technical final reviewers approved the scoped changes. The technical reviewer used Sol. Admin CSV output now distinguishes declines from unanswered events.
 
 Lint, explicit TypeScript checking, 288 tests, production build and Chrome browser E2E passed. The E2E run uses a loopback Supabase-shaped adapter and disposable PostgreSQL, including admin export. Hosted Supabase Auth/PostgREST, real event mappings and invitation records remain unverified. No deployment or real credentials were used.
+
+## Shared celebrations and household RSVP — December 2026
+
+Craig confirmed that every household is invited to Roce, Wedding Day and Pool Party. One code opens the named household, with attendance for each person at each celebration and an individual dietary field. Break remains display-only. Legacy event grants are retained and no longer control access.
+
+Design and technical final reviews approved. Chrome at 390×844, 768×1024 and 1440×1000 verified the shared schedule, RSVP form, validation and success. Captures remain local in `review/all-celebrations/`. Lint, TypeScript, 291 tests, build, diff checks and isolated Chrome/PostgreSQL E2E passed. A synthetic hosted staging household verified save and reload with six answers and separate dietary notes, then was removed.
+
+The migration was applied to both hosted projects. Protected Vercel preview and production deployments are ready. Production used `--skip-domain`, leaving existing domains unchanged. Real household invitations have not been issued.
+
+## RSVP readability and dietary confirmation — December 2026
+
+Craig requested a more readable RSVP page. The large RSVP title remains cursive, the location/date line was removed, and functional content uses readable sans-serif and serif typography. The saved summary now shows each person’s dietary notes, including an empty state that reflects the existing rule for guests declining every event.
+
+Design and technical final reviews approved. Chrome verified entry, form, summary, long-note wrapping and editing at 390×844, 768×1024 and 1440×1000. Lint, TypeScript, 291 tests, build, isolated RSVP browser/database E2E and diff checks passed. Captures remain local in `review/rsvp-readability/`.
+
+### RSVP entry copy and spacing follow-up
+
+Reduced the space above the RSVP heading, updated the introduction with Craig's attendance reminder, and replaced the code hint with a clickable contact email. Both final reviews approved. Chrome verified responsive layouts and keyboard focus at three sizes. Lint, TypeScript, 291 tests, build and isolated RSVP E2E passed.

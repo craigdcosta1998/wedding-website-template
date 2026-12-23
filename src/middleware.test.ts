@@ -21,6 +21,11 @@ describe('shouldCheckPassword', () => {
     expect(shouldCheckPassword('/en/events')).toBe(true);
     expect(shouldCheckPassword('/en/travel')).toBe(true);
   });
+  it('allows only the exact invitation acceptance path through the site gate', () => {
+    expect(shouldCheckPassword('/en/accept-admin-invite')).toBe(false);
+    expect(shouldCheckPassword('/en/accept-admin-invite/other')).toBe(true);
+    expect(shouldCheckAdminAuth('/en/admin')).toBe(true);
+  });
 });
 
 describe('shouldCheckAdminAuth', () => {
