@@ -43,3 +43,5 @@ Open decisions and optional ideas are also tracked in BACKLOG.md inside the Git 
 31. [x] Configure separate Supabase projects, explicit event links, Vercel environment secrets, protected deployment settings and encrypted local application exports. Hosted browser verification, production admin, off-site backups and launch approval remain open. See INFRASTRUCTURE.md.
 
 32. [x] Share all three celebrations with every household. Preserve independent attendance and dietary answers for each named person; legacy event grants no longer control access.
+
+- [x] Excursions: add the responsive Florence guide, local trip media, cooking links and nearby itinerary ideas.

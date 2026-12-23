@@ -14,6 +14,7 @@ export function EditorialHeader() {
   const menuButton = useRef<HTMLButtonElement>(null);
   const nav = [
     { href: '/events', label: t('celebrations') },
+    { href: '/excursions', label: t('excursions') },
     { href: '/hotels', label: t('stay') },
     { href: '/our-story', label: t('story') },
     { href: '/gift', label: t('gifts') },

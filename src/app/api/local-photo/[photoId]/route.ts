@@ -1,6 +1,6 @@
 // ABOUTME: Serve allowlisted personal photos only to a local development session
 import { readFile } from 'node:fs/promises';
-import path from 'node:path';
+import { resolveLocalMediaFile } from '@/lib/local-media-files';
 import { NextResponse } from 'next/server';
 import { getLocalPhotoContentType, getLocalPhotoFilename, isLoopbackHost } from '@/config/local-photo-preview';
 import { hasSiteAccess } from '@/lib/household-access';
@@ -29,7 +29,9 @@ export async function GET(
   if (!filename || !contentType) return notFound();
 
   try {
-    const file = await readFile(path.join(process.cwd(), 'pictures_to_use', filename));
+    const local = await resolveLocalMediaFile(filename);
+    if (!local) return notFound();
+    const file = await readFile(local.file);
     return new NextResponse(file, {
       headers: {
         'Content-Type': contentType,

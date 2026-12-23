@@ -47,3 +47,5 @@ Current development focus (November 23, 2026): the design-led MVP order is Homep
 | September 15, 2027 | Pool party | Villa Mangiacane | All wedding guests |
 
 Dates and venues were supplied by Craig on November 13, 2026. The September 13 welcome party at Serre Torrigiani was cancelled November 30, 2026 and is excluded from this current schedule. All three celebrations are shared with every household.
+
+- [x] **Excursions feedback:** Five Florence entries, local trip media, cooking links and nearby sunset itinerary ideas are implemented. Personal media remains local and ignored.

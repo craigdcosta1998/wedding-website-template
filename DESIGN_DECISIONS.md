@@ -331,3 +331,11 @@ Reduced the space above the RSVP heading, updated the introduction with Craig's 
 Craig requested consistent page names at the top of every page. The shared header now uses the approved homepage palette, 14px navigation text and letter spacing across routes, including administrative pages. Active indicators, keyboard focus and mobile navigation remain available.
 
 Both final reviewers approved. Chrome verified public and administrative routes at 390, 768, 901 and 1440px, including mobile Escape and navigation. Lint, TypeScript, 291 tests, build and diff checks passed.
+
+## Excursions guide integration
+
+- Added the five-entry editorial Florence guide and shared navigation. Craig's feedback removed category overlines and the neighbourhood link, adjusted the Duomo and Food copy, and added nearby Rose Garden and San Miniato ideas.
+- Local trip photos and the optional 3–10 second sunset clip use fixed identifiers mapped in src/config/local-excursion-media.ts. Files remain ignored under pictures_to_use. Production displays labelled placeholders until publication is separately authorized.
+- Both feature reviews approved. Desktop, tablet and mobile evidence and project checks passed. Integration preserves the current shared navigation and RSVP implementation.
+
+Merged-candidate verification passed lint, TypeScript, 298 tests, production build and diff checks. Both integration reviewers approved. The existing password-form lint warning and middleware deprecation remain.
