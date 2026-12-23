@@ -325,3 +325,9 @@ Design and technical final reviews approved. Chrome verified entry, form, summar
 ### RSVP entry copy and spacing follow-up
 
 Reduced the space above the RSVP heading, updated the introduction with Craig's attendance reminder, and replaced the code hint with a clickable contact email. Both final reviews approved. Chrome verified responsive layouts and keyboard focus at three sizes. Lint, TypeScript, 291 tests, build and isolated RSVP E2E passed.
+
+### Shared homepage navigation styling
+
+Craig requested consistent page names at the top of every page. The shared header now uses the approved homepage palette, 14px navigation text and letter spacing across routes, including administrative pages. Active indicators, keyboard focus and mobile navigation remain available.
+
+Both final reviewers approved. Chrome verified public and administrative routes at 390, 768, 901 and 1440px, including mobile Escape and navigation. Lint, TypeScript, 291 tests, build and diff checks passed.

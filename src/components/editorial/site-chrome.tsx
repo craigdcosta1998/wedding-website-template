@@ -33,7 +33,7 @@ export function EditorialHeader() {
   }, [open]);
 
   return (
-    <header className={`${styles.journal} ${styles.header} ${pathname === '/' ? styles.homeHeader : pathname === '/events' ? styles.eventsHeader : ''}`}>
+    <header className={`${styles.journal} ${styles.header}`}>
       <a href="#main-content" className={styles.skipLink}>{t('skip')}</a>
       <div className={styles.headerInner}>
         <Link href="/" className={styles.monogram} aria-label={`${WEDDING_CONFIG.coupleNames} — ${t('home')}`} onClick={() => setOpen(false)}>
